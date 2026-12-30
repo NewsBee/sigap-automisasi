@@ -1,0 +1,411 @@
+BII   |   BOQ, SURAT PENAWARAN, DAN PDF GABUNGAN
+Panduan Windows   •   versi 1.3
+
+MASUK DAN MEMANTAU PEKERJAAN
+1. Jalankan JALANKAN.bat satu kali. Saat pertama dibuka, buat Super Admin.
+   Isikan nama, username dan kata sandi minimal 12 karakter. Kode penyiapan
+   terisi otomatis di tab yang dibuka aplikasi. Bila perlu, salin kode dari
+   terminal BII yang sedang berjalan. Jangan bagikan kode atau kata sandi.
+2. Di Pengguna & akses, pilih Tambah pengguna. Pilih satu peran dan CV.
+   Super Admin mengatur kedua CV, akun, Master Harga dan koneksi register.
+   Admin mengimpor SPK, mengerjakan dokumen dan menyetujui sendiri sesuai CV.
+   Designer mengunggah desain hanya untuk SPK yang dicentang saat penugasan.
+   Viewer membaca data dan mengunduh dokumen sesuai izin CV.
+3. Di Dashboard, klik angka atau tahap untuk menyaring daftar. Cari nomor,
+   lokasi, judul atau pengawas. Perlu tindak lanjut menandai pekerjaan
+   dengan versi terdahulu yang sudah dicatat. Berkas perlu diperiksa
+   menghitung kelompok hasil, sehingga satu SPK bisa muncul beberapa kali.
+   Klik satu hasil untuk membuka versinya, lalu Hapus filter untuk kembali
+   ke seluruh riwayat. Dashboard diperbarui setiap menit saat terlihat.
+4. Simpan draf secara berkala. Sesi berakhir setelah satu jam tanpa aktivitas
+   server atau paling lama 12 jam. Klik Keluar sebelum berganti pengguna.
+   Hak akses ini hanya berlaku di aplikasi. Lindungi juga folder Windows,
+   akun Windows dan cadangan jika komputer digunakan bersama.
+
+MELANJUTKAN PEKERJAAN PER SPK
+1. Buka Pekerjaan, lalu cari nomor, alamat, pengawas atau judul. Bisa juga
+   pilih Buka pekerjaan dari SPK Belum DED. Periksa nama CV dan nomor lengkap.
+   Tombol hijau di kartu SPK mengarahkan ke langkah berikutnya. Setiap baris
+   dokumen juga memiliki tindakan sendiri jika urutan kerja berbeda.
+2. Siapkan berkas dari PDF desain, foto dan bon. Untuk menyimpan file AutoCAD
+   asli, gunakan Simpan CAD. Ekspor desain ke PDF untuk dimasukkan ke cetakan.
+   Simpan draf berkas untuk melanjutkan susunan, rotasi, judul dan subjudul
+   nanti. Klik Buat Pekerjaan.pdf setelah susunan siap.
+   Jika PDF sudah dibuat tim lain, pilih Gunakan PDF pekerjaan jadi.
+   Jika hanya ada gabungan lama, periksa arsip lalu pilih Ambil pekerjaan.
+   Aplikasi hanya mengambil halaman pekerjaan bila batas ketiga bagian dikenali.
+3. Buat RAB atau lanjutkan draf yang tersimpan. Untuk memakai Excel yang sudah
+   ada, pilih Edit RAB di editor dan tentukan tab. Identitas mengikuti SPK.
+   Simpan draf RAB untuk melanjutkan nanti. Simpan Excel & BOQ PDF untuk
+   menetapkan versi aktif. Simpan perubahan sebelum menutup halaman.
+4. Pilih Buat surat. Excel aktif dan PDF pekerjaan yang tersedia akan dimuat.
+   Isi tanggal undangan dari dokumen terkait dan cek nominal serta nomor surat.
+   Jika nomor surat sudah terbit, periksa nomor lama dan pilih cetak ulang
+   sesuai keperluan. Register bersama tetap di Google Sheets.
+5. Bila ketiga PDF tersedia, surat dan gabungannya bisa dibuat bersamaan.
+   Jika PDF pekerjaan diganti, pilih Gabungkan PDF dan periksa hasil baru.
+   Gunakan Pratinjau untuk melihat dokumen atau Unduh PDF untuk menyalinnya.
+6. Pilih Periksa & setujui. Buka PDF dan cocokkan foto, bon, judul, lokasi,
+   spesifikasi dan nilai tagihan. Teks pada gambar perlu diperiksa sendiri.
+   Jika ada peringatan, beri alasan sebelum memilih Setujui versi ini.
+   Kesalahan nominal atau lampiran yang terdeteksi harus diperbaiki dahulu.
+   Gunakan Revisi RAB untuk melihat perbedaan rincian saat menyimpan.
+   PDF pengganti harus diperiksa kembali. Persetujuan berlaku per versi.
+7. Setelah benar-benar menginput dan memeriksa hasil di SIGAP, pilih Catat
+   sudah diinput. Ini catatan manual di MySQL khusus versi PDF tersebut.
+   Aplikasi tidak mengirim dokumen atau membaca status langsung dari SIGAP.
+   Batalkan catatan hanya mengubah catatan lokal. Perbarui daftar Belum DED
+   secara terpisah saat ada ekspor baru.
+8. Buka Riwayat versi pada pekerjaan untuk melihat hasil lama. Gunakan Buka
+   di editor RAB atau Buka susunan ini untuk mengedit dari versi yang dipilih.
+   Menyimpan menghasilkan versi baru. Jika tab lain sudah menyimpan perubahan,
+   buka kembali pekerjaan sebelum melanjutkan.
+8. Editor mandiri tetap tersedia untuk pekerjaan tanpa nomor SPK. Data yang
+   identitasnya berbeda tetap bisa ditinjau di Riwayat berkas, Perlu diperiksa.
+
+FITUR PERSIAPAN: PEMBUAT RAB DAN PAKET PEKERJAAN
+Gunakan menu kiri atau tombol menu di pojok kiri atas pada layar kecil.
+Pilih Editor RAB untuk membuat atau mengedit RAB. Pilih Berkas pekerjaan
+untuk menyusun desain, dokumentasi dan bon. Pilihan CV ada di kanan atas.
+Keduanya menggunakan nama pekerjaan, lokasi, dan CV yang sama pada halaman persiapan.
+
+SPK BELUM DED BII DAN ABHINAYA
+1. Buka SPK Belum DED di menu kiri. Cari nomor SPK, nomor SA, nama pekerjaan,
+   lokasi atau pengawas. Pilih Buat RAB untuk memakai identitas pekerjaan atau
+   Gabung PDF untuk mengisi lokasi sebagai nama berkas gabungan.
+2. Saran dari CV yang dipilih muncul saat mengisi identitas di Editor RAB dan Berkas
+   pekerjaan, saat mencocokkan SPK di Surat penawaran dan saat mengisi lokasi
+   di Gabung PDF. Klik saran atau gunakan panah lalu Enter. Esc menutup saran.
+3. Pilih perusahaan lalu Perbarui SPK. Unggah daftar.csv hasil SIGAP-Bot,
+   tempel tabel beserta judul kolom dari Excel atau pilih Input satu SPK.
+   Pastikan CV sesuai dengan akun saat mengambil data. Tidak ada pengiriman ke SIGAP.
+   Kolom wajib meliputi Nomor SPK, Tanggal SPK, Pekerjaan, Lokasi. Gunakan
+   CSV UTF-8 dengan pemisah titik koma, koma atau tab. Tanggal bisa DD-MM-YYYY,
+   DD/MM/YYYY atau YYYY-MM-DD. Sertakan ID SIGAP dan nama pengawas jika tersedia.
+4. Secara bawaan data lain tetap ada. Hanya centang daftar lengkap jika seluruh
+   halaman Belum DED dari satu CV sudah berhasil diambil. SPK yang tidak ada
+   dalam daftar lengkap akan diarsipkan dan tidak muncul di Pekerjaan atau
+   hitungan SPK pada Dashboard. Berkas dan riwayatnya tetap tersimpan.
+   Saat SPK itu kembali ke daftar aktif, progres sebelumnya muncul lagi.
+   Untuk memunculkan kembali SPK, masukkan ulang nomor dan data yang sama.
+5. Klik Periksa daftar, baca perubahan lalu Simpan perubahan. Jika identitas
+   pekerjaan berubah, hasil sebelumnya perlu diperiksa ulang. Cek Riwayat pembaruan
+   untuk melihat lima pembaruan terakhir. spk_bii.csv hanya dipakai saat awal.
+
+MYSQL DAN FOLDER KERJA
+1. Gunakan JALANKAN.bat di akun Windows yang sama. Instans MySQL 8.4 untuk BII
+   memakai folder %LOCALAPPDATA%\BII-Dokumen\mysql-bii. Biarkan koneksi.dat
+   dan folder data tetap bersama. Jangan menghapus atau memindahkan keduanya.
+   Program MySQL tersedia di %LOCALAPPDATA%\BII-Dokumen\mysql-runtime-8.4.
+   Untuk instalasi baru sediakan distribusi MySQL 8.4 dan atur BII_MYSQL_HOME
+   ke folder induk bin. Salinan aplikasi saja tidak membawa database.
+2. Buka Folder SPK pada baris pekerjaan, atau Riwayat berkas lalu Arsip SPK.
+   Folder storage disusun menurut CV, tahun dan bulan pendaftaran SPK dari
+   tanggal SPK awal, lalu ID internal yang tetap. Identitas.json di 01-spk
+   dibuat dari MySQL. Gunakan menu Perbarui SPK bila ada perubahan.
+   02-desain dan 03-lapangan berisi unggahan yang dipakai saat membuat paket.
+   Hasil pekerjaan, RAB, surat dan PDF gabungan disimpan di 04 sampai 07.
+   Kode versi yang sama menghubungkan berkas dari satu proses.
+3. Riwayat dan fitur revisi tetap memakai folder hasil lama. Jangan hapus
+   Hasil maupun Penawaran Awal Abhinaya. Berkas yang belum dapat dipasangkan
+   disalin ke storage\Perlu-Diperiksa. Lihat filter Perlu diperiksa atau
+   storage\Inventaris.csv. Arsip lama tidak otomatis menjadi RAB aktif.
+   Tutup Inventaris.csv di Excel sebelum menyimpan atau memperbarui data.
+4. Tutup aplikasi lalu jalankan CADANGKAN.bat. Folder cadangan akan berisi ZIP
+   dengan bii.sql dan arsip terstruktur. Salin ZIP ke media terpisah di kantor.
+   Jaga kerahasiaan ZIP. Cadangkan juga folder sumber lama dan dokumen tambahan
+   yang hanya tercatat di inventaris. File yang ditaruh manual di storage tidak
+   otomatis masuk ke database atau cadangan. Lihat MYSQL-LOKAL.md untuk pemulihan.
+
+RIWAYAT BERKAS
+1. Buka Pengelolaan lalu Riwayat berkas. Setiap proses memiliki satu kelompok
+   tautan. Hasil terbaru tampil lebih dahulu. Gunakan Muat ulang untuk mencari
+   keluaran yang baru dibuat. Klik Tampilkan lainnya untuk hasil sebelumnya.
+2. Cari berdasarkan lokasi, nama berkas, nama pekerjaan atau nomor SPK jika
+   tersimpan. Pilih jenis hasil dan format untuk mempersempit daftar.
+   Gabung PDF juga mencakup hasil gabungan dari menu Surat penawaran.
+3. Klik nama PDF untuk membuka, atau nama Excel, Word dan JSON untuk mengunduh.
+   Klik Buka folder untuk melihat berkas asli di File Explorer. Lokasi folder
+   menampilkan jalur yang bisa disalin.
+4. Aplikasi membaca folder Hasil serta Penawaran Awal Abhinaya dan subfoldernya.
+   Simpan susunan dan nama folder agar hasil lama mudah dikenali. Berkas yang
+   dihapus atau dipindahkan ke luar kedua lokasi tidak tercantum di riwayat.
+
+PEMERIKSAAN SUBTOTAL RAB EXCEL
+Jika rumus SUM melewatkan awal atau akhir rangkaian item yang berurutan,
+aplikasi menampilkan sel, uraian yang terlewat, rumus dan subtotal hasil
+perhitungan ulang pada langkah 2. Pastikan item tersebut memang ditagihkan
+sebelum mencentang persetujuan. Jika tidak, perbaiki rincian di Excel dan
+muat ulang. File sumber tidak ditimpa.
+Jika rumus tidak dapat dipastikan atau jumlah sebelum pajak tetap berbeda,
+penerbitan dihentikan sebelum pencatatan surat. Untuk BOQ lama yang memiliki
+lampiran autoinput.json dan total sebelum pajak yang terbaca, aplikasi juga
+membandingkan jumlah aslinya sebelum memakai PDF tersebut.
+
+EDIT GABUNGAN DAN GANTI RAB
+1. Di Riwayat berkas, cari nomor SPK atau lokasi lalu pilih Edit gabungan.
+   Bila muncul pesan “SPK sudah dicatat”, klik Cari gabungan untuk direvisi.
+   E153 berarti kolom E baris 153. Periksa nomor surat pada sel tersebut.
+2. Untuk RAB yang salah, pilih Ganti RAB Excel. Pilih Excel dan cari tab yang
+   benar. PDF pekerjaan lama otomatis dimuat dan masih bisa diganti. Nama,
+   lokasi, CV, tanggal, nomor surat dan SPK mengikuti dokumen asal.
+3. Periksa volume dan harga di langkah 2 dan temuan di langkah 3. Jika memilih
+   koreksi, pratinjau lalu terapkan sebelum menyimpan. Periksa revisi gabungan
+   menampilkan tab dan harga lama serta baru. Pastikan data sesuai bukti.
+4. Simpan revisi lokal membuat BOQ, surat, PDF gabungan dan autoinput baru
+   di folder baru tanpa mengubah Sheets. Jika ingin sekaligus menyinkronkan
+   penanda nilai, ikuti SETUP-SHEETS.txt bagian C dan centang Perbarui penanda.
+   Nama pengaju harus sesuai register. Jika sudah membuat revisi lokal saja,
+   mulai sinkronisasi dari versi yang masih cocok dengan register.
+5. Untuk menukar PDF yang sudah jadi, pilih Ganti bagian PDF. Ganti satu atau
+   beberapa berkas. Bila harga berubah, sertakan surat dan BOQ yang sesuai.
+   Cara ini tidak menghitung ulang biaya atau membuat data autoinput baru.
+   Periksa lampiran BOQ pengganti sebelum mengirimkannya ke SIGAP.
+6. Salinan baru di Hasil/PDF Gabungan memakai akhiran Revisi. Agar versi lama
+   tidak ikut dikirim, centang pilihan arsip. Aplikasi hanya memindahkan satu
+   salinan identik ke Hasil/.arsip-revisi setelah salinan baru berhasil dibuat.
+   Jika pilihan ini tidak dicentang, pilih hanya PDF revisi saat mengirim.
+7. Edit memerlukan penanda bagian Pekerjaan, Surat penawaran, BOQ pada PDF
+   keluaran aplikasi. Ganti RAB juga memerlukan data autoinput dan identitas
+   surat yang terbaca. Tanpa penanda bagian, gunakan Gabung PDF biasa.
+
+RAB BARU DAN MASTER HARGA
+1. Buka Editor RAB untuk langsung memulai tanpa mengunggah Excel. Bagian A berisi mobilisasi,
+   pompa + genset, dan laporan/dokumentasi. Volume awal setiap item adalah 1.
+   Periksa kembali item yang digunakan dan PPN awal 11% dari pola RAB Oktober.
+2. Klik Tambah baris di bawah tabel dan ketik uraian, diameter atau material.
+   Pilih saran dengan klik atau panah dan Enter. Satuan dan harga akan terisi,
+   volume tetap. Tekan Esc untuk menutup saran dan melanjutkan input manual.
+   Untuk item baru, klik Tambah ke Master Harga jika ingin memakainya di RAB lain.
+   Tekan Enter pada harga di baris terakhir untuk menambah baris berikutnya.
+   Untuk mulai bagian lain, pilih kode pada Mulai bagian baru. Baris pertama
+   langsung tersedia setelah judul ditentukan. Gunakan Ubah bagian untuk
+   mengganti judul atau menghapus bagian beserta barisnya.
+   Item tanpa volume tersimpan di draf saja. Harga 0 dengan volume terisi tetap
+   disertakan sebagai item gratis. Subbagian kosong tidak masuk hasil cetak.
+3. Untuk pekerjaan m³, pilih Hitung ukuran. Masukkan panjang, lebar dan kedalaman
+   atau tebal dalam meter. Untuk m² cukup panjang dan lebar. Tambahkan titik
+   bila diperlukan. Salin ukuran mengambil panjang dan lebar saja dari item lain.
+   Isi tebal sesuai lapisan. Untuk ton, masukkan berat isi dalam ton/m³. Untuk
+   liter, masukkan pemakaian dalam L/m². Faktor mengikuti data pekerjaan Anda.
+   Gunakan volume manual jika dasar perhitungannya berbeda.
+4. Klik Pakai hasil hitung. Untuk mengubahnya, klik jumlah titik. Gunakan volume
+   manual melepaskan rincian titik dari item. Buka Draf RAB.json untuk meneruskan
+   pengeditan titik. Excel hasil ekspor menyimpan rumus dan ukuran di kolom M–T.
+5. Master Harga memakai satu harga per item dan kelompok dari RAB Oktober.
+   Pasangan satuan dan harga yang paling sering muncul menjadi pilihan awal.
+   Bila seri, aplikasi memakai pasangan pertama dalam urutan sumber. Periksa
+   item bertanda Periksa satuan. Klik Ubah harga untuk menetapkan satuan dan harga,
+   atau Item baru untuk menambah pekerjaan. Perubahan dan riwayat harga disimpan
+   di MySQL. Kedua perusahaan memakai satu daftar. JSON lama hanya untuk impor awal.
+   Harga berlaku untuk pengambilan item berikutnya, RAB baru dan referensi koreksi.
+   Mengedit harga di rincian RAB hanya mengubah RAB tersebut.
+
+EDIT RAB
+1. Di Editor RAB pilih Edit RAB, lalu pilih Excel dan tab pekerjaan atau
+   buka draf JSON. Excel dibaca dari hasil rumus tersimpan. Lokasi template
+   diabaikan. Isi lokasi sebenarnya pada bagian atas.
+2. Edit uraian, satuan, volume, dan harga. Item dapat ditambah manual atau dipilih
+   dari Master Harga, dihapus, serta dipindahkan dalam bagiannya.
+   Pilih kelompok biaya yang benar saat mengambil referensi: pengadaan gratis
+   dan biaya pemasangan bukan harga yang dapat saling menggantikan.
+3. Gunakan angka TANPA pemisah ribuan dan koma untuk desimal: 125000,50.
+   Jumlah item dihitung dari volume × harga sampai 8 desimal. Subtotal dan PPN
+   dihitung ulang; DIBULATKAN menggunakan pembulatan ke bawah per rupiah.
+   Tarif PPN diambil dari label template dan dapat diedit. Periksa tarifnya.
+4. Perhatikan selisih terhadap total template. Nilai template yang berbeda dari
+   perkalian volume × harga akan dihitung ulang, bukan dipertahankan diam-diam.
+5. Simpan draf RAB menghasilkan Draf RAB.json yang dapat dibuka kembali.
+   Simpan Excel & BOQ PDF menghasilkan draf, RAB.xlsx dengan rumus dan hasil
+   tersimpan, serta BOQ.pdf dengan data autoinput.json di dalamnya.
+   Setiap penyimpanan membuat folder baru di Hasil; template asli tidak berubah.
+
+Editor mendukung bagian A (persiapan), B dan C dengan subbagian 1–4,
+maksimal 500 item dan PPN persentase atas seluruh subtotal. Pada format Oktober
+yang memulai blok B2 setelah TOTAL BIAYA - B1, blok kedua ditampilkan sebagai C.
+Alamat template tetap diabaikan. Periksa kembali judul dan rincian kedua blok.
+Template dengan PPh atau penomoran berulang lainnya memakai alur Dari RAB Excel.
+Jika jumlah biaya per baris yang dicetak berbeda lebih dari Rp0,01 dari jumlah
+presisi penuh dan rincian sesuai, PDF merinci selisih pembulatan. Perhitungan
+pajak dan nominal penawaran tetap memakai nilai asli.
+Ini editor salinan template, bukan pembacaan otomatis ukuran dari CAD atau foto.
+
+BERKAS PEKERJAAN
+1. Tambahkan desain, dokumentasi, dan bon di kolom masing-masing. Format PDF,
+   JPG, JPEG, dan PNG didukung. DWG/DXF perlu diekspor ke PDF melalui AutoCAD.
+2. Atur urutan dengan panah dan putar 90 derajat jika perlu. Foto dokumentasi
+   ditata maksimal 4 foto per halaman Legal dengan bingkai utama dan garis
+   pada setiap foto. Gambar desain dan bon masing-masing satu per halaman.
+   PDF yang sudah jadi disertakan seluruh halamannya dengan tata letak asli.
+3. Pilih atau ketik judul foto dan isi subjudul bila perlu. Ukuran teks umum
+   berlaku untuk semua foto dokumentasi (judul tebal 12 pt, subjudul 9 pt).
+   Buka Ukuran khusus foto ini untuk mengatur satu foto saja. Pilih Ikuti umum
+   untuk mengembalikan pengaturan. Klik Pratinjau dokumentasi untuk memeriksa
+   halaman sebelum menyimpan. Pratinjau tidak membuat berkas di Hasil.
+4. Klik Buat Pekerjaan.pdf. Periksa hasil pratinjau, terutama nama, lokasi,
+   urutan foto, ukuran tulisan bon, dan orientasi. Aplikasi tidak membaca atau
+   membetulkan isi bon, ukuran lapangan, atau teks di dalam PDF desain secara otomatis.
+5. Hasil dan daftar susunan berkas disimpan di folder baru dalam Hasil.
+   Daftar susunan adalah catatan keluaran, bukan draf untuk memuat ulang foto.
+
+Setelah RAB dan paket siap, klik Gunakan hasil untuk surat penawaran.
+RAB, CV, nama, lokasi, nomor SPK, dan Pekerjaan.pdf yang dibuat akan dimuat pada
+halaman surat. Lengkapi tanggal dan pilihan penomoran seperti biasa. Jika paket
+belum dibuat, PDF pekerjaan masih dapat dipilih di halaman surat.
+Mengubah rincian atau identitas setelah ekspor mengharuskan penyimpanan ulang
+sebelum melanjutkan. Berkas unggahan hanya tersedia selama sesi aplikasi;
+setelah aplikasi dimulai ulang, gunakan RAB.xlsx/Pekerjaan.pdf yang sudah disimpan
+atau buka Draf RAB.json untuk melanjutkan edit. Simpan pekerjaan sebelum menutup.
+Halaman persiapan tidak mengirim ke SIGAP atau mencatat nomor surat.
+
+SURAT BARU OTOMATIS MASUK GOOGLE SHEETS
+Jalankan JALANKAN.bat. Buka Register surat lalu pilih Hubungkan Google Sheets.
+Panduan terperinci tersedia di SETUP-SHEETS.txt.
+Ekstrak versi ini ke folder baru. Folder Hasil versi sebelumnya tetap tersimpan.
+Gunakan satu layanan untuk semua komputer. Menu tempel manual versi 1.1 tidak
+dipakai dalam alur baru. Hentikan input manual pada saat aplikasi mencatat.
+
+MULAI
+1. Ekstrak seluruh ZIP ke folder yang bisa ditulis, misalnya D:\BII.
+2. Gunakan Python 3.10 atau lebih baru (disarankan 3.12, https://www.python.org/downloads/windows/).
+   Jika memasang Python, aktifkan Add Python to PATH. Untuk ekspor surat PDF gunakan
+   Microsoft Word desktop atau LibreOffice. Keduanya tidak dibutuhkan untuk gabung PDF.
+3. Klik dua kali JALANKAN.bat. Internet diperlukan untuk instalasi paket Python pertama.
+   Biarkan terminal terbuka. Buka alamat 127.0.0.1 yang tercetak jika browser tidak terbuka.
+   Jangan membuka index.html langsung. Masuk dengan akun aplikasi lokal.
+4. Di Surat penawaran pilih Coba contoh untuk melihat data Contoh Satu dan Contoh Dua. Jangan mencatat
+   data simulasi ke register. Hasil tersimpan di folder Hasil per proses.
+5. Setelah selesai tekan Ctrl+C di terminal. Sumber PDF dan RAB asli tidak diubah.
+   Aplikasi menyimpan salinan unggahan di folder sementara selama sesi berjalan.
+   Jika aplikasi ditutup paksa, salinan sementara dapat tertinggal di folder TEMP.
+
+JIKA TIGA PDF SUDAH SIAP
+Pilih Gabung PDF. Klik atau seret satu PDF ke setiap kotak sesuai label.
+Urutan tidak bergantung pada nama berkas.
+  1  PDF pekerjaan dari divisi lain, termasuk seluruh gambar dan dokumentasi
+  2  Surat penawaran, biasanya 1.pdf
+  3  BOQ.pdf
+Isi Lokasi pengerjaan dan klik Gabungkan PDF. Nama PDF mengikuti isian lokasi, misalnya
+Jl. Contoh Satu.pdf, dengan penanda untuk setiap bagian. Karakter yang tidak
+diizinkan Windows pada nama berkas akan dirapikan otomatis.
+Setiap penggabungan membuat folder baru dengan tanggal, waktu dan kode unik di:
+  Sesuai join_root di bii.local.json (bawaan folder Gabungan).
+Folder tersebut berisi empat PDF: Pekerjaan.pdf, 1.pdf (surat penawaran),
+BOQ.pdf, dan PDF gabungan bernama lokasi pengerjaan. Ketiga PDF sumber disalin utuh; file asli tetap utuh.
+Lokasi lengkap folder dan tautan ke keempat PDF ditampilkan setelah berhasil.
+Salinan terpisah dari setiap PDF gabungan baru juga masuk ke Hasil\PDF Gabungan.
+Klik Folder PDF gabungan di menu Gabung PDF atau Riwayat berkas untuk menyalin
+semuanya sekaligus. Ini juga berlaku bagi gabungan dari Surat penawaran.
+Hasil lama dan simulasi Coba contoh tidak disalin. Jika nama berulang, salinan
+berikutnya mendapat akhiran (2), (3), dst. Riwayat menampilkan hasil asli sekali.
+Contoh Contoh Satu memuat 4 + 1 + 1 halaman. Ukuran dan rotasi asli dipertahankan.
+Periksa kembali posisi foto yang pada sumber sudah miring. Untuk berkas dengan
+tanda tangan digital simpan juga dokumen aslinya. Penggabungan membuat PDF baru.
+
+JIKA BOQ SUDAH ADA
+Di Surat penawaran pilih Dari BOQ PDF. Masukkan PDF pekerjaan dan BOQ. Aplikasi membaca teks pekerjaan,
+lokasi dan nominal DIBULATKAN dari format contoh. CV otomatis mengikuti nama CV
+yang terbaca pada BOQ. Bila CV tidak terbaca, periksa sendiri pilihan CV.
+PDF hasil scan tanpa lapisan teks
+belum didukung untuk pembacaan. Gunakan Gabung PDF jika semua dokumen sudah jadi.
+BOQ dipakai apa adanya. Jika identitas yang terbaca salah, perbaiki sumber atau
+gunakan mode Excel sebelum menerbitkan surat.
+
+KOREKSI BOQ BERDASARKAN SPK (SUMBER EXCEL)
+Pemeriksaan memakai harga aktif di Master Harga yang bersumber dari 126 sheet
+RAB _ Oktober.xlsx dan pembaruan lokal oleh admin.
+Lihat Analisis Harga RAB Oktober.xlsx untuk seluruh harga, variasi, dan sumber sel.
+1. Pilih baris SIGAP, atau isi Judul pekerjaan pada SPK dan klik Periksa kesesuaian BOQ.
+2. Periksa usulan per baris dan pilih harga pengganti yang sesuai. Harga bervariasi
+   tidak diputuskan otomatis. Pengadaan gratis dan biaya pemasangan dibedakan.
+3. Klik Lihat perubahan & hitung ulang untuk melihat harga serta total sebelum-sesudah.
+4. Klik Konfirmasi perubahan, atau Konfirmasi: gunakan isian saya dan biaya RAB.
+5. Periksa data akhir, centang konfirmasi, lalu buat dokumen seperti biasa.
+Volume tetap; subtotal, pajak sesuai rumus sumber, total dan terbilang dihitung ulang.
+Koreksi berlaku untuk keluaran BOQ dan surat. Workbook Excel sumber tidak diubah.
+Ukuran cabang/reducer, beberapa lokasi, satuan berbeda, dan harga tanpa referensi
+memerlukan pemeriksaan manual. Jika rumus tidak didukung atau jumlah biaya tidak
+konsisten, aplikasi menjelaskan penyebabnya dan tetap menyediakan pilihan lanjut.
+Pemeriksaan ini opsional. Peringatan tidak menghalangi simpan dengan isian pengguna.
+Tombol Konfirmasi dan simpan BOQ selalu tersedia setelah RAB terbaca. Tombol
+Konfirmasi: gunakan isian saya dan biaya RAB tersedia tanpa membuka pratinjau.
+Nama, lokasi dan data SPK boleh diedit setelah koreksi biaya dikonfirmasi; biaya
+tersebut tetap dipakai. Mengganti file atau tab memuat rincian biaya dari sumber baru.
+Rincian BOQ PDF tidak dikoreksi otomatis.
+Penjelasan temuan dan batas pemeriksaan: ANALISIS-HARGA-RAB.md.
+
+JIKA BARU ADA EXCEL DARI TIM
+Di Surat penawaran pilih Dari RAB Excel. Masukkan PDF pekerjaan jika ingin PDF gabungan. Buka RAB
+.xlsx atau .xlsm dan pilih tab yang sesuai, satu pekerjaan per proses. Ketik
+sebagian nama di kolom Tab pekerjaan untuk menyaring daftar, lalu klik hasil
+atau pilih dengan tombol panah dan Enter. Pencarian mengabaikan huruf besar/kecil.
+Pastikan rumus sudah dihitung dan tersimpan di Excel. Aplikasi membaca hasil tersimpan,
+tanpa menjalankan makro. Jika kosong, hitung ulang dengan Ctrl+Alt+F9 lalu simpan.
+- Tata letak berdasarkan gambar. A–G berisi nomor dan uraian, H satuan, I volume,
+  J harga satuan, K jumlah biaya. Ada judul URAIAN PEKERJAAN dan DIBULATKAN di akhir.
+  Hanya baris sampai DIBULATKAN pertama yang diambil. Maksimum 5.000 baris per tab.
+- Baris alamat template B1/B2 dihapus dari rincian BOQ. Lokasi awal dikosongkan
+  agar alamat template tidak terpakai. Isi lokasi yang benar secara manual atau
+  gunakan lokasi SIGAP. Nama dan lokasi yang Anda isi dipakai pada BOQ dan surat.
+- Aplikasi menyusun ulang BOQ ukuran Letter langsung ke PDF dari nilai RAB.
+  Formatnya mendekati contoh, tanpa mengubah Print Area di Excel. Periksa tampilan,
+  volume, harga, PPN, subtotal, item gratis dan pembulatan. Untuk Excel, BOQ memakai
+  ROUNDDOWN(TOTAL,0) pada nilai asli hasil rumus, sebelum pemformatan dua desimal.
+  Contoh Contoh Satu, TOTAL 552553,005 menghasilkan Rp552.553. Angka lama Rp552.000
+  hanya ditampilkan sebagai pembanding. Nominal item tidak dihitung ulang berdasarkan
+  angka volume yang sudah ditampilkan dua desimal. Perbaiki biaya di file sumber.
+- Klik Simpan BOQ PDF saja jika belum perlu surat. Jika ingin sekaligus membuat
+  surat dan gabungan, lanjutkan ke langkah SPK.
+
+PILIH SPK DAN BUAT SURAT
+1. Pilih saran di kolom Nomor SPK sesuai CV. RAB yang diteruskan ke halaman
+   surat memakai tanggal dan judul dari daftar jika nomor SPK cocok persis.
+   Untuk data lain, klik Buka SIGAP, login sendiri dan cari nomor SA atau alamat.
+   Salin tabel beserta header dan tempel di bagian Cari di tabel. Pilih pemetaan
+   kolom bila header berbeda. Maksimal 10 kandidat tampil sekaligus. Gunakan
+   kotak pencarian untuk mempersempit hasil. Klik baris yang cocok. Hanya baris
+   yang ditempel yang dicari. Jika tabel sulit disalin, masukkan data manual.
+   Tabel standar SIGAP diawali ID, TANGGAL SPK, NOMOR SPK, NAMA PEKERJAAN dan
+   LOKASI PEKERJAAN. Boleh menyalin tanpa judul jika urutannya seperti itu.
+   Jika tab memiliki nomor SA, nomor itu diprioritaskan dalam pencarian.
+   Nama dan lokasi di RAB dapat berasal dari pekerjaan sebelumnya. Cek pilihan
+   sebelum klik Gunakan nama dan lokasi SPK. Tombol ini hanya untuk sumber
+   Excel dan memperbarui kedua dokumen sekaligus. File sumber tidak berubah.
+2. Cocokkan nomor SPK, tanggal SPK dan tanggal undangan. Tanggal undangan dipakai
+   untuk tanggal di kanan atas surat dan tanggal register (kolom B).
+   Bulan dan tahun pada nomor di kolom E hanya berasal dari Tanggal SPK.
+   Jangan gunakan TANGGAL VERIF sebagai tanggal undangan.
+   Jangan menyamakan kedua tanggal otomatis. Surat memakai template BII. Nama
+   pekerjaan dan lokasi diisi dua kali sesuai template. Terbilang dibuat otomatis.
+3. Pilih Surat baru dan isi Nama yang mengajukan jika diperlukan.
+   Aplikasi membaca nomor BII-SP tertinggi yang sudah terisi di kolom E.
+   Jika entri terakhir adalah 117/BII-SP/11/2026 dan tanggal SPK jatuh pada
+   September 2026, nomor berikutnya menjadi 118/BII-SP/09/2026.
+4. Periksa nama, lokasi, harga dan SPK. Centang konfirmasi dan klik
+   Buat surat dan catat di Sheets. Pastikan ada nomor surat serta tautan
+   ke baris register pada bagian hasil. Klik tautan itu untuk memeriksa data.
+   Folder Hasil berisi BOQ.pdf, 1.docx dan 1.pdf. Jika PDF pekerjaan disertakan,
+   tersedia juga PDF gabungan dengan nama lokasi pengerjaan yang Anda isi.
+5. Untuk dokumen yang sudah tercatat, pilih Cetak ulang dan isikan nomornya.
+   Mode ini tidak memerlukan koneksi dan tidak memeriksa nomor di register.
+   Coba contoh, BOQ saja, serta Gabung PDF juga tidak menambah baris.
+
+PEMULIHAN
+- Word atau LibreOffice harus dapat mengekspor surat PDF. Jika ekspor gagal,
+  perbaiki masalah konversi lalu ulangi. Aplikasi menyiapkan file sementara
+  sebelum mencatat nomor, lalu memindahkannya ke Hasil setelah ada konfirmasi.
+- Jika Google tidak mengonfirmasi, cek kolom E sebelum mengubah apa pun.
+  Ulangi dengan SPK, tanggal, nama, lokasi, nilai dan pemohon yang sama.
+  Bila sudah tercatat lewat versi 1.2, nomor yang sama dapat digunakan kembali.
+  Jangan menambah baris manual ketika hasil belum pasti.
+- Entri lama tanpa penanda dan pekerjaan serupa pada bulan yang sama memerlukan
+  pemeriksaan manual. Perbaikan data surat yang sudah tercatat tidak akan
+  menimpa baris tersebut. Koordinasikan revisi dengan pengelola nomor surat.
+- Jika SA atau harga yang terbaca berbeda, pilih berkas yang tepat. Jika tidak
+  terbaca, periksa identitas dan nominal secara manual sebelum memakai hasil.
+
+UJI
+Pengujian memakai berkas pekerjaan dan RAB contoh, simulasi Google Sheets,
+serta LibreOffice. Koneksi akun Google, kebijakan kantor, clipboard browser,
+DPAPI dan Word pada komputer Windows pengguna harus diperiksa saat pemasangan.
+Tes lokal dasar dapat dijalankan melalui .venv\\Scripts\\python.exe UJI.py.

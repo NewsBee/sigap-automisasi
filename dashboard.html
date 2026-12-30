@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BII Dokumen</title><link rel="stylesheet" href="/ui.css"></head>
+<body data-page="dashboard">
+<header id="topbar"><button class="help" data-help><i data-icon="help"></i>Panduan</button></header><main><div class="page-title"><div><h1 id="pageTitle"></h1><p id="subtitle"></p></div><div class="flex" id="pageActions"></div></div>
+<div class="section-head dash-tools"><span id="updated" role="status"></span><div class="flex"><select id="dashboardCV" aria-label="Perusahaan"><option value="">Semua CV</option><option value="BII">BII</option><option value="AA">Abhinaya</option></select><button id="refresh"><i data-icon="refresh"></i>Perbarui</button></div></div>
+<div id="metrics"></div>
+<div class="dashboard-grid"><div>
+<section class="card"><h2>Progres per SPK</h2><div id="breakdown"></div></section>
+<section class="card" id="listCard"><div class="section-head"><h2 id="resultsTitle">Semua pekerjaan</h2><a href="/pekerjaan">Buka pekerjaan</a></div>
+<input type="search" id="query" placeholder="Cari nomor SPK, pekerjaan, pengawas atau lokasi…" aria-label="Cari data">
+<div id="results"></div><button id="more" hidden>Tampilkan lainnya</button></section></div>
+<div><section class="card" id="issuesCard"><h2>Perlu perhatian</h2><div id="attention"></div></section>
+<section class="card"><h2>Aktivitas terbaru</h2><div id="recent"></div></section></div></div>
+<footer>Status input berdasarkan catatan manual per versi. Daftar Belum DED mengikuti impor terakhir dari admin.</footer>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/dashboard.js"></script>
+</body></html>

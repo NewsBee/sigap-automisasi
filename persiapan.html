@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BII • Persiapan pekerjaan</title>
+<link rel="stylesheet" href="/ui.css">
+<body data-page="prepare">
+<header id="topbar"><label class="cv-label"><i data-icon="building"></i><select aria-label="CV pelaksana" id="cv"><option value="BII">CV. Bara Intan Internusa</option><option value="AA">CV. Abhinaya Abadi</option></select></label></header>
+<main>
+<div class="project-trail" id="projectTrail" hidden><a id="projectBack">← Kembali ke pekerjaan</a><b id="projectLabel"></b></div>
+<div class="page-title"><div><h1 id="pageTitle">Editor RAB</h1><p id="subtitle"></p></div>
+<div class="flex" id="rabActions"><button id="editRab"><i data-icon="upload"></i>Edit RAB</button><button id="newRab" class="primary"><i data-icon="plus"></i>RAB baru</button></div>
+<button class="help" data-help hidden><i data-icon="help"></i>Panduan</button></div>
+<section class="card" id="identity">
+<h2>Identitas pekerjaan</h2>
+<div class="grid">
+<label>Nama pekerjaan<input id="nama" maxlength="350" placeholder="Nama pekerjaan sesuai SPK"></label>
+<label>Lokasi pekerjaan<input id="lokasi" maxlength="350" placeholder="Alamat pekerjaan"></label>
+<label>Nomor SPK <small>(opsional)</small><input id="spk" placeholder="Cari SPK atau isi manual"></label>
+</div></section>
+<div id="rabPanel">
+<section class="card" id="editBox" hidden><h2>Buka RAB yang sudah ada</h2>
+<div class="grid"><label>Template Excel<input id="templateFile" type="file" accept=".xlsx,.xlsm"></label><label>Buka draf RAB yang pernah disimpan<input id="draftFile" type="file" accept=".json"></label></div>
+<div id="sheetBox" hidden><label>Cari nama tab<input id="sheetSearch" type="search" placeholder="Ketik sebagian nama pekerjaan"></label><label>Tab pekerjaan<select id="sheet"></select></label><button id="loadTemplate">Gunakan template ini</button></div>
+<p class="hint">Alamat template diabaikan. Gunakan draf JSON untuk membuka kembali rincian ukuran per titik. Excel memuat volume yang sudah dihitung.</p>
+</section>
+<div id="editor" hidden>
+<section class="card"><div class="flex"><h2 id="templateName">Rincian RAB</h2><label class="ppn">PPN (%)<input id="ppn" inputmode="decimal"></label></div>
+<p class="hint">Klik <b>Tambah baris</b>, lalu ketik uraian. Pilih saran agar satuan dan harga terisi, atau lanjutkan mengetik sendiri.</p>
+<div id="templateNotes" class="notice" hidden></div>
+<p id="masterWarning" class="notice" role="status" hidden></p>
+<div id="groups"></div>
+<label id="newSection">Mulai bagian baru<select id="sectionChoice" aria-label="Mulai bagian baru"></select></label>
+<dialog id="sectionDialog" aria-labelledby="sectionHeading">
+<form id="sectionForm">
+<h2 id="sectionHeading"></h2>
+<label>Judul subbagian<input id="sectionTitle" maxlength="200" required pattern=".*\S.*" autofocus></label>
+<label>Judul bagian utama<input id="sectionName" maxlength="200" required pattern=".*\S.*"></label>
+<small id="sectionNote"></small>
+<div class="flex"><button id="saveSection" class="primary">Simpan</button><button type="button" id="cancelSection">Batal</button>
+<button id="deleteSection" type="button" class="right">Hapus bagian</button></div>
+</form>
+</dialog>
+</section>
+<section class="card">
+<h2>Perhitungan dan keluaran</h2><div id="calculation" class="sum" role="status">Menghitung…</div>
+<p class="hint">Gunakan koma desimal tanpa pemisah ribuan. Baris tanpa volume hanya disimpan di draf. Harga Rp0 berarti gratis. Periksa PPN sebelum menyimpan. Jumlah dihitung hingga 8 desimal dan nominal penawaran dibulatkan ke bawah per rupiah.</p>
+<div class="flex"><button id="saveDraft">Simpan draf RAB</button><button id="saveRab" class="primary">Simpan Excel &amp; BOQ PDF</button></div>
+<div id="rabResult" hidden></div>
+</section></div>
+</div>
+<section id="masterPanel" class="card" hidden>
+<div class="flex"><h2>Daftar harga satuan</h2><button id="refreshMaster">Muat ulang</button><button id="addPrice" class="primary">+ Item baru</button></div>
+<p class="hint">Satu harga per item dalam kelompoknya. Data awal memakai pasangan satuan dan harga yang paling sering muncul di RAB Oktober. Pengadaan dan jasa pemasangan dipisahkan. Perubahan berlaku untuk pilihan berikutnya dan tidak mengubah RAB yang sudah dibuat.</p>
+<div class="grid"><label>Cari item, material atau diameter<input type="search" id="masterSearch" placeholder="Contoh: galian tanah"></label><label>Kelompok<select id="masterGroup"></select></label></div>
+<p id="masterStatus" role="status"></p>
+<div class="scroll"><table><thead><tr><th>Nama dan spesifikasi</th><th>Kelompok</th><th>Satuan</th><th>Harga (Rp)</th><th>Tindakan</th></tr></thead><tbody id="priceRows"></tbody></table></div>
+</section>
+<div id="itemSuggestions" role="listbox" aria-label="Saran Master Harga" hidden></div>
+<dialog id="priceDialog"><h2 id="priceTitle">Harga satuan</h2>
+<div id="priceFields">
+<label>Kelompok<input id="priceGroup" list="groupOptions"><datalist id="groupOptions"></datalist></label>
+<label>Nama pekerjaan atau barang<input id="priceName" maxlength="150"></label>
+<div class="grid"><label>Spesifikasi<input id="priceSpec" maxlength="60"></label><label>Material<input id="priceMaterial" maxlength="50"></label></div>
+</div>
+<p id="priceInfo"></p>
+<label>Satuan<input id="priceUnit" list="unitOptions" maxlength="20" placeholder="m³, buah, ton"><datalist id="unitOptions"></datalist></label>
+<label>Harga satuan (Rp)<input id="priceValue" inputmode="decimal" placeholder="Contoh: 95595,50"></label>
+<p class="hint">Tanpa pemisah ribuan, maksimal 8 angka desimal.</p><p role="alert" id="priceError"></p>
+<div class="flex"><button id="commitPrice" class="primary">Simpan ke Master Harga</button><button id="cancelPrice">Batal</button></div>
+</dialog>
+<dialog id="measureDialog">
+<h2 id="measureTitle"></h2><p class="hint" id="measureRule"></p>
+<div class="flex"><select id="copyFrom" aria-label="Salin dari item lain"></select><button id="copyPoints">Salin ukuran</button></div>
+<div class="scroll"><table><thead id="pointHead"></thead><tbody id="pointRows"></tbody></table></div>
+<button id="addPoint">+ Titik</button><div id="pointTotal" class="sum" role="status"></div>
+<div class="flex"><button id="applyPoints" class="primary">Pakai hasil hitung</button><button id="detachPoints">Gunakan volume manual</button><button id="cancelPoints">Batal</button></div>
+</dialog>
+<div id="paketPanel" hidden>
+<section class="card">
+<h2>Berkas sumber</h2>
+<p class="hint">Ekspor DWG atau DXF ke PDF terlebih dahulu. Foto dokumentasi JPG atau PNG dapat diberi judul dan subjudul. Halaman PDF yang diunggah tetap memakai tata letak aslinya.</p>
+<div id="uploads" class="uploadGrid">
+<label><span>Hasil desain</span><input id="designFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
+<label><span>Dokumentasi</span><input id="documentationFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
+<label><span>Bon / bukti barang</span><input id="voucherFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png"></label>
+</div>
+<p class="hint">Anda bisa menambah berkas, mengubah urutan, dan memutar foto sebelum menyimpan.</p>
+<datalist id="captionOptions">
+<option value="TITIK KEBOCORAN"></option><option value="PROSES PEMOTONGAN"></option>
+<option value="PEMASANGAN ACCESSORIES"></option><option value="PENGELASAN PIPA"></option>
+<option value="UKURAN PANJANG GALIAN"></option><option value="UKURAN LEBAR GALIAN"></option>
+<option value="UKURAN KEDALAMAN GALIAN"></option>
+</datalist>
+<dialog id="docPreviewDialog" aria-labelledby="docPreviewTitle">
+<div class="dialog-title"><h2 id="docPreviewTitle">Pratinjau dokumentasi</h2><button type="button" data-close class="icon-button" aria-label="Tutup"><i data-icon="close"></i></button></div>
+<iframe id="docPreviewFrame" title="Pratinjau halaman dokumentasi"></iframe>
+</dialog>
+<div id="packageEntries"></div>
+<button id="savePackageDraft" hidden>Simpan draf berkas</button>
+<button id="savePackage" class="primary">Buat Pekerjaan.pdf</button>
+<div id="packageResult" hidden></div>
+<iframe id="packagePreview" title="Pratinjau Pekerjaan.pdf" hidden></iframe>
+</section>
+</div>
+<section class="card" id="handoff"><h2>Lanjutkan pekerjaan</h2><p id="handoffHint" class="hint">Simpan RAB untuk melanjutkan. Paket pekerjaan dapat disertakan setelah dibuat, atau ditambahkan nanti pada halaman surat.</p><button id="continue" class="primary">Gunakan hasil untuk surat penawaran</button></section>
+<div id="message" role="alert"></div>
+<footer>RAB dan paket pekerjaan diproses lokal. Pembuatan pada halaman ini tidak mencatat nomor surat atau mengirim data ke SIGAP.</footer>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/spk.js"></script><script src="/persiapan.js"></script>
+</html>

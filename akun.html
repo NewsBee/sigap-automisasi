@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BII Dokumen</title><link rel="stylesheet" href="/ui.css"></head>
+<body data-page="akun">
+<header id="topbar"><button class="help" data-help><i data-icon="help"></i>Panduan</button></header><main><div class="page-title"><div><h1 id="pageTitle"></h1><p id="subtitle"></p></div><div class="flex" id="pageActions"></div></div>
+<div id="feedback" role="status" class="notice" hidden></div>
+<section class="card"><div class="section-head"><div><h2 id="myName"></h2><p class="hint" id="myAccess"></p></div><button id="changePassword">Ubah kata sandi</button></div></section>
+<section class="card" id="accounts" hidden><div class="section-head"><h2>Akun tim</h2><button id="addUser" class="primary">Tambah pengguna</button></div><div id="users"></div></section>
+<section class="card" id="logBox" hidden><h2>Aktivitas terakhir</h2><div id="logs"></div></section>
+<dialog id="editor"><form id="editForm">
+<h2 id="editTitle"></h2><div id="userFields">
+<div class="grid"><label>Nama lengkap<input id="name" maxlength="120"></label><label>Username<input id="username" autocomplete="off" maxlength="60"></label></div>
+<div class="grid"><label>Peran<select id="role"><option value="admin">Admin</option><option value="designer">Designer</option><option value="viewer">Viewer</option><option value="super">Super Admin</option></select></label>
+<label class="access-check"><input id="enabled" type="checkbox">Akun aktif</label></div>
+<p id="roleHint" class="hint"></p>
+<div id="cvs" class="flex"><label><input id="BII" type="checkbox">BII</label><label><input id="AA" type="checkbox">Abhinaya</label></div>
+<div id="tasks" hidden><b>Penugasan SPK</b><input id="findTask" placeholder="Cari nomor atau lokasi"><div id="options"></div></div>
+</div>
+<label id="oldBox">Kata sandi lama<input type="password" autocomplete="current-password" id="previous"></label>
+<label><span id="passwordLabel"></span><input id="password" type="password" autocomplete="new-password" maxlength="256" minlength="12"></label>
+<label>Ulangi kata sandi baru<input id="repeat" type="password" autocomplete="new-password"></label>
+<p id="error" class="err" role="alert"></p>
+<div class="action-row"><button type="button" data-close>Batal</button><button class="primary" id="save">Simpan</button></div>
+</form></dialog>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/akun.js"></script>
+</body></html>

@@ -1,0 +1,736 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BII • Dokumen pekerjaan</title>
+<link rel="stylesheet" href="/ui.css">
+<body data-page="documents">
+<header id="topbar">
+<details id="company"><summary><span id="cvMark">BII</span><b id="cvTitle">CV. Bara Intan Internusa</b><i data-icon="down"></i></summary>
+<div class="company-menu"><small id="cvMeta"></small>
+<button type="button" id="cvToggle" role="switch" aria-checked="false" aria-label="Ganti CV pelaksana">
+<span class="cv-opt active" data-cv="BII">CV. Bara Intan Internusa</span>
+<span class="cv-opt" data-cv="AA">CV. Abhinaya Abadi</span>
+</button></div></details></header>
+<main>
+<div class="project-trail" id="projectTrail" hidden><a id="projectBack">← Kembali ke pekerjaan</a><b id="projectLabel"></b></div>
+<div class="page-title"><div><h1 id="pageTitle">Gabung PDF</h1><p id="subtitle"></p></div>
+<button class="help" data-help><i data-icon="help"></i>Panduan</button></div>
+<dialog id="register"><div class="dialog-title"><h2>Register surat</h2><button class="icon-button" aria-label="Tutup" data-close><i data-icon="close"></i></button></div>
+<section class="card" id="connect">
+<div class="flex"><b>Register Google Sheets</b><a id="sheetLink" target="_blank" rel="noreferrer" href="__REGISTER_URL__">Buka tab BII ↗</a>
+<button class="right" id="test">Tes koneksi</button></div>
+<p class="hint" id="status">Memeriksa pengaturan di komputer ini…</p>
+<details id="setup"><summary>Hubungkan Google Sheets • satu kali</summary>
+<ol>
+<li>Buka <a target="_blank" rel="noreferrer" href="https://script.google.com/home/projects/create">proyek Google Apps Script baru ↗</a> dengan akun editor. Pertahankan privasi proyek dan spreadsheet. Tempel kode berikut untuk mengganti fungsi kosong di Code.gs, lalu simpan.<br><button id="copyScript">Salin kode Apps Script</button></li>
+<li>Di editor, klik + di samping <b>Services / Layanan</b>. Tambahkan <b>Google Sheets API</b> versi v4 dengan nama Sheets.</li>
+<li>Klik tombol pembuat kunci sekali. Di <b>Project Settings → Script properties</b> tambahkan properti <b>BII_KEY</b>, tempel nilainya dari clipboard lalu simpan. Kunci ini juga terisi di bawah. Jangan bagikan kunci di chat.<br><button id="newKey">Buat dan salin kunci</button></li>
+<li>Di editor pilih fungsi <b>ujiBII</b>, klik Run dan beri izin setelah memeriksa kode. Fungsi ini membaca register tanpa menambah surat.</li>
+<li>Pilih <b>Deploy → New deployment → Web app</b>. Pilih <b>Execute as Me</b>, akses <b>Anyone</b>. URL layanan dapat menerima permintaan publik, tetapi hanya pesan bertanda tangan dengan kunci yang benar akan diproses. Gunakan jika diizinkan kantor. Klik Deploy, lalu salin URL /exec.</li>
+</ol>
+<div class="grid"><label>URL Web app<input type="url" id="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>Kunci BII_KEY<input type="password" id="key" autocomplete="new-password" placeholder="64 karakter dari langkah 3"></label></div>
+<p class="hint">Jika sudah ada layanan BII 1.2 kantor, langsung gunakan URL dan kunci yang sama. Jangan buat deployment kedua. File PDF dan Excel tetap di komputer.</p>
+<button class="primary" id="save">Uji dan simpan koneksi</button> <span class="hint" id="feedback"></span>
+</details></section>
+<div role="status" id="registerMessage"></div></dialog>
+<section id="revisionBox" class="card" hidden>
+<div class="section-head"><h2>Edit gabungan</h2><a href="/riwayat">Kembali ke riwayat</a></div>
+<p id="revisionIdentity" class="sum"></p>
+<div class="flex"><button id="editRab">Ganti RAB Excel</button><button id="editPdf">Ganti bagian PDF</button></div>
+<p id="revisionHint" class="hint"></p>
+</section>
+<dialog id="revisionDialog" aria-labelledby="revisionTitle">
+<div class="dialog-title"><h2 id="revisionTitle">Periksa revisi gabungan</h2><button class="icon-button" data-close aria-label="Tutup"><i data-icon="close"></i></button></div>
+<div id="revisionSummary" class="sum"></div>
+<p id="revisionWarning" class="warn" hidden></p>
+<label class="check" id="syncLabel"><input type="checkbox" id="syncRevision">Perbarui penanda nominal di Google Sheets dengan nomor yang sama</label>
+<p id="syncHint" class="hint"></p>
+<label class="check"><input type="checkbox" id="archiveOld">Pindahkan salinan lama dari folder PDF Gabungan ke arsip jika isinya identik. Berkas asli di riwayat tetap ada.</label>
+<div class="action-row"><button data-close>Kembali</button><button class="primary" id="confirmRevision">Simpan revisi lokal</button></div>
+</dialog>
+<nav id="sourceModes" aria-label="Sumber surat" hidden>
+<button data-mode="excel">Dari RAB Excel</button><button data-mode="pdf">Dari BOQ PDF</button><button data-mode="contoh">Coba contoh</button></nav>
+<section class="card" id="sources">
+<div class="section-head"><h2 id="step">Berkas sumber</h2><div id="progress" role="status"></div></div>
+<div class="uploads" id="docUploads">
+<label id="jobLabel"><span id="jobText">Pekerjaan</span><input type="file" id="job" accept=".pdf"></label>
+<label id="letterBox"><span>Surat penawaran</span><input type="file" id="letter" accept=".pdf"></label>
+<label id="fileBox"><span id="fileText">BOQ</span><input type="file" id="file" accept=".pdf"></label>
+<div id="tabBox" class="tab-picker" hidden>
+<label for="tabSearch">Tab pekerjaan</label>
+<select id="tab" hidden aria-label="Tab pekerjaan"></select>
+<div class="tab-input"><input id="tabSearch" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tabOptions" aria-describedby="tabHint" autocomplete="off" placeholder="Ketik nama pekerjaan…"><button id="tabToggle" class="tab-toggle" type="button" aria-label="Tampilkan daftar pekerjaan" aria-controls="tabOptions" aria-expanded="false">▾</button></div>
+<div id="tabOptions" class="tab-options" role="listbox" aria-label="Daftar tab pekerjaan" hidden></div>
+<small id="tabHint">Cari dengan sebagian nama, lalu pilih pekerjaan dari daftar.</small>
+<span id="tabStatus" class="hint" role="status"></span>
+</div>
+</div>
+<div id="sourceTip" class="info"><i data-icon="info"></i><span>Urutan halaman mengikuti nomor di atas. Semua halaman PDF akan disertakan.</span></div>
+</section>
+<section class="card" id="merge" hidden>
+<h2>Pengaturan hasil</h2>
+<div class="output-grid">
+<label>Lokasi pengerjaan<div class="with-icon"><i data-icon="pin"></i><input id="mergeLokasi" placeholder="Ketik lokasi atau nomor SPK"></div><small id="nameHint">Nama PDF gabungan mengikuti lokasi ini.</small></label>
+<div><b>Folder tujuan</b><div class="folder"><i data-icon="folder"></i><span id="folderPath">__JOIN_ROOT__</span><button class="icon-button" id="copyPath" title="Salin lokasi folder" aria-label="Salin lokasi folder"><i data-icon="copy"></i></button></div><small>Setiap proses membuat folder baru berisi 4 PDF.</small></div>
+</div>
+<div class="action-row"><button data-collection><i data-icon="folder"></i>Folder PDF gabungan</button><button class="primary" id="join"><i data-icon="merge"></i>Gabungkan PDF</button></div>
+<div id="collectionStatus" role="status" class="err"></div>
+</section>
+<div id="workflow" hidden>
+<section class="card">
+<h2>2 &nbsp; Periksa BOQ</h2>
+<div id="warn"></div>
+<div class="warn" id="subtotalBox" hidden><b>Periksa subtotal Excel</b><div id="subtotalChanges"></div><label class="check" id="acceptSubtotalLabel"><input type="checkbox" id="acceptSubtotal">Saya setuju item yang terlewat dimasukkan dalam tagihan.</label></div>
+<div class="grid"><label>Nama pekerjaan<input id="nama"></label><label>Lokasi<input id="lokasi" placeholder="Isi lokasi pekerjaan sesuai SPK"></label></div>
+<p id="locationHint" class="hint" hidden>Isi nama dan lokasi yang benar di atas atau gunakan data SIGAP. Alamat template B1/B2 dihapus dari rincian BOQ.</p>
+<p id="diff" class="hint" style="margin-top:14px"></p>
+<div class="sum"><small>Harga penawaran BOQ</small><br><b id="rupiah"></b><div id="words"></div></div>
+<details id="detail"><summary>Periksa rincian biaya</summary><div class="detail-bar"><p id="rawHint" class="hint" hidden>Angka hijau di bawah nilai tampilan adalah nilai asli dari Excel (tanpa pembulatan 2 desimal) untuk input manual. File JSON juga disematkan otomatis di dalam PDF gabungan.</p><button type="button" id="copyJson" hidden>Salin JSON nilai asli</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Uraian</th><th>Satuan</th><th>Volume</th><th>Harga satuan</th><th>Jumlah</th></tr></thead><tbody id="items"></tbody></table></div></details>
+<button id="boq" class="primary">Konfirmasi dan simpan BOQ</button>
+</section>
+<section class="card">
+<div class="flex"><h2>3 &nbsp; Cocokkan SPK</h2><a class="right" id="biiSpkList" href="/spk" target="_blank" rel="noopener">SPK Belum DED · BII ↗</a><a href="https://apps.tirtakhatulistiwa.com/sigap/instalatir/daftar_spk" target="_blank" rel="noreferrer">Buka SIGAP ↗</a></div>
+<details><summary>Cari di tabel yang disalin dari SIGAP</summary>
+<p class="hint">Salin tabel SIGAP dengan atau tanpa header, lalu tempel di sini. Gunakan pemisah tab. Tanggal verifikasi tidak dipakai sebagai tanggal undangan. Baris yang memuat nomor SA atau nama jalan akan tampil lebih dulu. Pilih setelah mengecek lokasi dan pekerjaan.</p>
+<textarea id="pasted" rows="4" placeholder="ID    TANGGAL SPK    NOMOR SPK    NAMA PEKERJAAN    LOKASI PEKERJAAN"></textarea>
+<div id="cols" hidden class="grid"><label>Kolom nomor SPK<select id="c1"></select></label><label>Kolom tanggal SPK<select id="c2"></select></label><label>Kolom tanggal undangan<select id="c3"></select></label><label>Cari baris<input id="search" type="search"></label></div><div id="matches"></div></details><div class="sum" id="selected" hidden></div>
+<div class="grid"><label class="all">Nomor SPK<input id="spk" placeholder="Cari nomor SPK, lokasi, atau pekerjaan"></label><label>Tanggal SPK<input id="tgl" type="date"><small>Menentukan bulan dan tahun nomor penawaran.</small></label><label>Tanggal undangan / tanggal surat<input id="undangan" type="date"><small>Diisi terpisah dari tanggal verifikasi.</small></label></div>
+<div id="correctionBox" hidden>
+<h2 style="margin-top:22px">Periksa BOQ terhadap SPK</h2>
+<p class="hint">Opsional. Peringatan membantu memeriksa rincian; Anda tetap dapat menyimpan dengan nama dan lokasi yang Anda isi.</p>
+<label>Judul pekerjaan pada SPK<input id="spk_nama" placeholder="Contoh: Perbaikan Pipa Bocor PVC Ø 75 MM"><small>Terisi dari pilihan SIGAP, atau ketik persis sesuai SPK. Judul ini terpisah dari nama pekerjaan pada BOQ.</small></label>
+<button id="reviewSpk" style="margin-top:12px">Periksa kesesuaian BOQ</button>
+<button id="keepCorrection" style="margin-top:12px">Konfirmasi: gunakan isian saya dan biaya RAB</button>
+<div id="correctionStatus" class="sum" role="status" hidden></div>
+<div id="correctionReview" hidden>
+<p id="correctionTitle" style="margin-top:14px"></p>
+<ul id="correctionNotes" class="hint"></ul>
+<div id="correctionIssues"></div>
+<label class="check"><input type="checkbox" id="correctionRename"> Sesuaikan nama pekerjaan pada BOQ dan surat dengan judul SPK</label>
+<p class="hint">Pilih pengganti hanya untuk baris yang terkait SPK ini. Pilihan “Pertahankan” tidak mengubah baris. Harga berbeda tidak dipilih otomatis.</p>
+<button id="previewCorrection">Lihat perubahan &amp; hitung ulang</button>
+<div id="correctionPreview" hidden>
+<div id="correctionAmounts" class="sum"></div>
+<p id="correctionError" class="warn" hidden></p>
+<div class="scroll"><table class="correction-table"><thead><tr><th>Baris / item</th><th>Pengganti</th><th>Volume tetap</th><th>Harga sebelum → sesudah</th><th>Jumlah sebelum → sesudah</th></tr></thead><tbody id="correctionChanges"></tbody></table></div>
+<details><summary>Subtotal dan total sebelum–sesudah</summary><div class="scroll"><table class="correction-table"><thead><tr><th>Rincian</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody id="correctionTotals"></tbody></table></div></details>
+<button id="applyCorrection" class="primary" hidden>Konfirmasi perubahan</button>
+</div>
+</div>
+</div>
+</section>
+<section class="card">
+<h2 id="nomorTitle">4 &nbsp; Nomor surat BII</h2>
+<div class="grid">
+<label id="caraBox">Pencatatan<select id="cara"><option value="auto">Surat baru • otomatis ke Google Sheets</option><option value="ulang">Cetak ulang • nomor sudah terdaftar</option></select></label>
+<label>Nama yang mengajukan (opsional)<input id="pemohon"></label></div>
+<p id="explain" class="sum"></p>
+<label id="manual" hidden>Nomor surat penawaran yang sudah ada<input id="nomor" placeholder="Misalnya 117/BII-SP/11/2026"></label><small id="copied"></small>
+</section>
+<section class="card">
+<h2>5 &nbsp; Buat dokumen</h2>
+<label class="check"><input type="checkbox" id="check"> Saya sudah memeriksa pekerjaan, lokasi, SPK, harga, dan pilihan pencatatan.</label>
+<button class="primary" id="create">Buat surat dan BOQ</button>
+</section>
+</div>
+<div id="message" role="alert"></div>
+<section class="card" id="result" hidden><h2 id="done"></h2><a id="record" hidden target="_blank" rel="noreferrer"></a><p id="note"></p><div class="flex" id="links"></div><p id="folder" class="hint" style="margin-top:14px"></p></section>
+<footer class="hint"></footer>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/spk.js"></script>
+<script>
+const $=s=>document.getElementById(s), val=k=>$(k).value.trim(), keys=['nama','lokasi','spk','tgl','undangan','nomor','pemohon','spk_nama'], token='__TOKEN__';
+const CVS={
+ BII:{code:'BII',nama:'CV. Bara Intan Internusa',full:'CV. BARA INTAN INTERNUSA',direktur:window.BII_CONFIG.directors.BII,prefix:'BII-SP'},
+ AA:{code:'AA',nama:'CV. Abhinaya Abadi',full:'CV. ABHINAYA ABADI',direktur:window.BII_CONFIG.directors.AA,prefix:'AA-SP'}
+};
+let cv=window.BII_CONFIG.user.cvs[0],mode,files={},data,rows=[],jobCol=-1,locCol=-1,revision=null;
+const editQuery=new URLSearchParams(location.search);
+const editing=editQuery.has('edit');
+const projectId=editQuery.get('project');
+let projectSource=null;
+function refreshCV(){
+ const info=CVS[cv];
+ $('biiSpkList').hidden=mode==='contoh';
+ $('biiSpkList').href='/spk?cv='+cv;$('biiSpkList').textContent='SPK Belum DED · '+cv+' ↗';
+ $('mergeLokasi').placeholder='Ketik lokasi atau nomor SPK';
+ $('spk').placeholder='Cari nomor SPK, lokasi, atau pekerjaan';
+ $('cvMark').textContent=info.code;
+ $('cvMark').classList.toggle('aa',cv==='AA');
+ $('cvTitle').textContent=info.nama;
+ $('cvMeta').textContent=info.prefix+' • Direktur: '+info.direktur;
+ $('cvToggle').setAttribute('aria-checked',String(cv==='AA'));
+ $('cvToggle').querySelectorAll('.cv-opt').forEach(el=>el.classList.toggle('active',el.dataset.cv===cv));
+ $('nomorTitle').textContent='4 \u00a0 Nomor surat '+(cv==='AA'?'Abhinaya':'BII');
+ $('nomor').placeholder='Misalnya 117/'+info.prefix+'/11/2026';
+ const n=val('nomor');
+ if(mode==='contoh'&&/^117\/(BII-SP|AA-SP)\//.test(n))$('nomor').value=n.replace(/\/(BII-SP|AA-SP)\//,'/'+info.prefix+'/');
+ $('check').checked=false;$('result').hidden=true;
+ refreshChoice();
+}
+$('cvToggle').onclick=e=>{const eventTarget=e.target;
+ if(editing){$('company').open=false;msg('CV mengikuti surat asal.');return}
+ if(mode==='pdf'&&data?.cv){$('company').open=false;msg('CV mengikuti BOQ yang dipilih. Ganti BOQ untuk menggunakan CV lain.');return}
+ const next=eventTarget?.dataset.cv;if(next===cv){$('company').open=false;return}cv=next||(cv==='BII'?'AA':'BII');refreshCV();$('company').open=false
+};
+let correctionView=null,reviewToken='',reviewDecision='';
+function msg(t=''){
+ $('message').textContent=$('register').open?'':t;$('registerMessage').textContent=$('register').open?t:'';
+ const conflict=t.match(/SPK sudah dicatat.*?E(\d+)/);
+ if(conflict&&!editing&&val('spk')){
+  const link=document.createElement('a');link.className='link';link.textContent='Cari gabungan untuk direvisi';
+  link.href='/riwayat?spk='+encodeURIComponent(val('spk'));link.target='_blank';link.rel='noopener';
+  const cell=document.createElement('a');cell.href=book+'&range=E'+conflict[1];cell.textContent='Periksa E'+conflict[1];cell.target='_blank';cell.rel='noreferrer';
+  $('message').append(document.createElement('br'),link,' ',cell);
+ }
+}
+function lock(b){if(b)closeTabs();document.querySelectorAll('button,input,textarea,select').forEach(e=>e.disabled=b)}
+async function run(fn){lock(true);msg('Sedang memproses…');try{await fn();msg()}catch(e){msg(e.message)}finally{lock(false)}}
+async function post(path,body){
+ let r=await fetch('/'+path,{method:'POST',headers:{'X-BII':token},body:body instanceof File?body:JSON.stringify(body)});
+ let x=await r.json();if(!r.ok)throw Error(x.error||'Periksa berkas.');
+ if(x.needsReview)return post(path,{...body,...await ui.confirmReview(x)});
+ return x;
+}
+function choice(t,v){return new Option(t,v)}
+let tabMatches=[],tabActive=-1;
+function selectedTab(){return $('tab').selectedOptions[0]?.value?$('tab').selectedOptions[0].text:''}
+function closeTabs(){
+ $('tabOptions').hidden=true;$('tabSearch').setAttribute('aria-expanded','false');$('tabToggle').setAttribute('aria-expanded','false');
+ $('tabSearch').removeAttribute('aria-activedescendant');$('tabSearch').value=selectedTab();$('tabStatus').textContent='';
+}
+function setTabs(options,value=''){
+ $('tab').replaceChildren(choice('Pilih tab pekerjaan…',''),...options);$('tab').value=value;
+ tabMatches=[];tabActive=-1;$('tabOptions').replaceChildren();closeTabs();
+}
+function activateTab(index){
+ tabActive=index;
+ Array.from($('tabOptions').children).forEach((e,i)=>{if(e.getAttribute('role')==='option')e.setAttribute('aria-selected',String(i===index))});
+ const active=index>=0?$('tabOptions').children[index]:null;
+ if(active){$('tabSearch').setAttribute('aria-activedescendant',active.id);active.scrollIntoView({block:'nearest'})}
+ else $('tabSearch').removeAttribute('aria-activedescendant');
+}
+function pickTab(index){
+ if($('tabSearch').disabled||!tabMatches[index])return;
+ const value=tabMatches[index].value,changed=value!==$('tab').value;
+ $('tab').value=value;closeTabs();$('tabSearch').focus();
+ if(changed||!data)$('tab').dispatchEvent(new Event('change'));
+}
+function showTabs(query=''){
+ if($('tabSearch').disabled)return;
+ const terms=query.toLocaleLowerCase('id-ID').trim().split(/\s+/).filter(Boolean);
+ tabMatches=Array.from($('tab').options).filter(o=>o.value&&terms.every(t=>o.text.toLocaleLowerCase('id-ID').includes(t)));
+ $('tabOptions').replaceChildren();
+ tabMatches.forEach((o,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='tab-option';b.id='tabOption'+i;b.tabIndex=-1;b.setAttribute('role','option');b.textContent=o.text;
+  b.onmousedown=e=>e.preventDefault();b.onclick=()=>pickTab(i);$('tabOptions').append(b);
+ });
+ if(!tabMatches.length){const e=document.createElement('div');e.className='tab-empty';e.textContent='Tidak ada pekerjaan yang cocok.';$('tabOptions').append(e)}
+ $('tabOptions').hidden=false;$('tabSearch').setAttribute('aria-expanded','true');$('tabToggle').setAttribute('aria-expanded','true');
+ $('tabStatus').textContent=tabMatches.length+' pekerjaan ditemukan.';
+ activateTab(query?(tabMatches.length?0:-1):tabMatches.findIndex(o=>o.value===$('tab').value));
+}
+$('tabSearch').onclick=()=>{if($('tabOptions').hidden){showTabs();$('tabSearch').select()}};
+$('tabSearch').oninput=()=>showTabs($('tabSearch').value);
+$('tabSearch').onkeydown=e=>{
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();if($('tabOptions').hidden)showTabs();
+  if(tabMatches.length)activateTab(tabActive<0?(e.key==='ArrowDown'?0:tabMatches.length-1):(tabActive+(e.key==='ArrowDown'?1:-1)+tabMatches.length)%tabMatches.length);
+ }else if(e.key==='Enter'&&!$('tabOptions').hidden){e.preventDefault();pickTab(tabActive)}
+ else if(e.key==='Escape'){e.preventDefault();closeTabs()}
+};
+$('tabToggle').onmousedown=e=>e.preventDefault();
+$('tabToggle').onclick=()=>{if($('tabOptions').hidden){$('tabSearch').focus();$('tabSearch').select();showTabs()}else closeTabs()};
+$('tabBox').addEventListener('focusout',e=>{if(!$('tabBox').contains(e.relatedTarget))closeTabs()});
+document.addEventListener('pointerdown',e=>{if(!$('tabBox').contains(e.target))closeTabs()});
+const book='__REGISTER_URL__';
+function statusBII(r){$('status').textContent='Terhubung • '+r.tab+' • Nomor terakhir saat pengecekan '+r.last;$('setup').open=false}
+$('copyScript').onclick=()=>run(async()=>{let src=await post('script',{});await navigator.clipboard.writeText(src.script);$('copyScript').textContent='Kode disalin • tempel di Code.gs'});
+$('newKey').onclick=()=>run(async()=>{
+ if(val('key')){await navigator.clipboard.writeText(val('key'));$('newKey').textContent='Kunci yang sama disalin';return}
+ let k=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+ $('key').value=k;await navigator.clipboard.writeText(k);$('newKey').textContent='Kunci disalin • tempel ke BII_KEY'
+});
+$('save').onclick=()=>run(async()=>{
+ const r=await post('save',{url:val('url'),key:val('key')});$('key').value='';$('url').value='';$('newKey').textContent='Buat dan salin kunci';statusBII(r)
+});
+$('test').onclick=()=>run(async()=>{try{statusBII(await post('check',{}))}catch(e){$('status').textContent='Koneksi belum terverifikasi.';$('setup').open=true;throw e}});
+post('status',{}).then(o=>{$('status').textContent=o.configured?'Pengaturan tersimpan. Nomor diperiksa langsung saat surat dibuat.':'Belum terhubung. Buka panduan di bawah sebelum membuat surat baru.'}).catch(e=>msg(e.message));
+function auto(){return ['excel','pdf'].includes(mode)&&val('cara')==='auto'}
+function refreshChoice(){
+ if(editing){
+  $('caraBox').hidden=true;$('manual').hidden=false;$('nomor').readOnly=true;
+  $('explain').textContent='Nomor dan identitas surat tetap. Untuk sinkronisasi, isi nama pengaju seperti pada register. Biarkan kosong jika sebelumnya kosong.';
+  $('create').textContent='Periksa revisi gabungan';
+  return;
+ }
+ let demo=mode==='contoh';
+ $('caraBox').hidden=demo;$('manual').hidden=auto();
+ $('explain').textContent=demo?'Contoh lokal. Tidak mengirim data.':auto()?'Nomor urut diambil dari kolom E. Bulan dan tahun mengikuti tanggal SPK. Setelah PDF berhasil, aplikasi mencatat satu baris A–G dan menampilkan tautannya. Atur koneksi Google Sheets di menu Register surat.':'Masukkan nomor yang sudah ada di register. Cetak ulang tidak menambah baris.';
+ $('create').textContent=demo?'Buat contoh lokal':auto()?'Buat surat dan catat di Sheets':'Cetak ulang tanpa menambah baris';
+}
+$('cara').onchange=()=>{$('nomor').value='';$('check').checked=false;refreshChoice()};
+function reset(){clearCorrection(false);$('cara').value='auto';data=null;rows=[];$('selected').hidden=true;$('workflow').hidden=$('result').hidden=true;for(let k of keys)$(k).value='';$('check').checked=false;$('pasted').value='';$('search').value='';$('matches').replaceChildren();$('cols').hidden=true;$('copied').textContent='';$('detail').open=false}
+function change(m){if(m===mode)return;spkBii.close();mode=m;files={};reset();setTabs([]);msg();$('mergeLokasi').value='';for(let k of ['job','letter','file'])$(k).value='';
+document.querySelectorAll('#sourceModes button').forEach(b=>{
+ b.classList.toggle('active',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m));
+});
+let g=m==='gabung';ui.mode(m);$('merge').hidden=!g;$('letterBox').hidden=!g;$('jobLabel').hidden=$('fileBox').hidden=m==='contoh';$('jobText').textContent=g?'Pekerjaan':'Pekerjaan (opsional)';
+$('biiSpkList').hidden=m==='contoh';
+$('fileText').textContent=g?'BOQ':m==='excel'?'RAB dari tim':'BOQ';
+$('file').accept=m==='excel'?'.xlsx,.xlsm':'.pdf';$('tabBox').hidden=m!=='contoh';
+ui.files(files,m);if(m==='contoh'){setTabs([choice('Contoh Satu • Surat 117','ok'),choice('Contoh Dua • RAB awal','raw')],'ok');run(load)}
+}
+function state(){return {...files,cv,mode,cara:val('cara'),checked:$('check').checked,tab:$('tab').value,amount:data?.amount,review_token:reviewToken,review_decision:reviewDecision,...Object.fromEntries(keys.map(k=>[k,val(k)])),lokasi:mode==='gabung'?val('mergeLokasi'):val('lokasi')}}
+async function load(){
+reset();data=await post('read',state());$('workflow').hidden=false;
+if(mode==='pdf'&&data.cv){
+ if(!window.BII_CONFIG.user.cvs.includes(data.cv))throw Error('CV pada BOQ di luar akses akun Anda. Periksa file yang dipilih.');
+ cv=data.cv;refreshCV()
+}
+$('correctionBox').hidden=mode!=='excel';
+$('locationHint').hidden=mode!=='excel';
+for(let k of ['nama','lokasi']){$(k).value=data[k];$(k).readOnly=mode==='pdf'}
+if(revision&&mode==='excel'){
+ const old=revision.old;
+ for(const k of ['nama','lokasi','spk','nomor','tgl','undangan','spk_nama']){
+  $(k).value=k==='spk_nama'?old.nama:old[k];$(k).readOnly=true;
+ }
+ $('locationHint').textContent='Nama dan lokasi mengikuti surat asal. Pastikan rincian dan volume pada tab pengganti sesuai SPK.';
+ $('selected').hidden=false;$('selected').textContent=old.spk+' · '+old.nama;
+ if(old.tab===val('tab'))data.warn.unshift('Tab sama dengan yang dipakai sebelumnya. Pastikan isinya sudah diperbaiki.');
+}
+if(mode==='contoh'&&val('tab')==='ok'){$('spk').value='001/SPK-UJI/XI/2026';$('tgl').value=$('undangan').value='2026-11-18';$('nomor').value='117/'+CVS[cv].prefix+'/11/2026'}
+if(mode==='contoh')data.warn.unshift('Simulasi dari gambar. Jangan masukkan contoh ke register.')
+$('warn').textContent=data.warn.join(' • ');$('warn').className=data.warn.length?'warn':'';
+$('diff').textContent=data.rows.length?'DIBULATKAN pada sumber Rp'+data.asli.toLocaleString('id-ID')+' • BOQ memakai TOTAL yang dibulatkan ke bawah per rupiah.':'';
+tabel();
+refreshChoice();
+if(revision&&mode==='excel'){
+ await checkSpk();
+ const issues=correctionView.report.issues;
+ if(issues.length){
+  $('warn').className='warn';
+  $('warn').textContent=[issues.length+' baris perlu diperiksa terhadap SPK. Lihat langkah 3.',...data.warn].join(' • ');
+ }
+}
+}
+function fmtAsli(v){
+ if(v==null||v==='')return '';
+ const [i,f]=String(v).split('.');
+ const intPart=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ return f?intPart+','+f:intPart;
+}
+function bedaDesimal(raw,tampil){
+ if(raw==null||raw==='')return false;
+ const t=String(tampil||'').replace(/\./g,'').replace(',','.');
+ if(t==='-')return Number(raw)!==0;
+ if(!t)return false;
+ return Number(raw)!==Number(t);
+}
+function buildAutoinputJson(){
+ const items=(data?.raw_rows||[]).filter(Boolean);
+ return JSON.stringify({
+  schema_version:1,
+  source:{sheet:val('tab'),excel_row_count:(data?.source_rows||[]).length},
+  meta:{
+   cv:CVS[cv].full,
+   nama:val('nama')||data?.nama||'',
+   lokasi:val('lokasi')||data?.lokasi||'',
+   spk:val('spk'),
+   nomor_surat:val('nomor'),
+   tanggal:val('undangan')||val('tgl'),
+   total_tampil:data?.total_tampil||'',
+   total_asli:data?.total_raw||'',
+   amount_boq:data?.amount??null,
+   dibulatkan_sumber:data?.asli??null
+  },
+  items
+ },null,2);
+}
+function tabel(){
+const repairs=data.subtotal_repairs||[],errors=data.sum_errors||[];
+$('subtotalBox').hidden=!repairs.length&&!errors.length;
+$('acceptSubtotalLabel').hidden=!repairs.length||!!errors.length;
+$('acceptSubtotal').checked=false;
+$('subtotalChanges').textContent=errors.length?'Perbaiki rumus dan muat ulang Excel sebelum menerbitkan BOQ.':
+ repairs.map(r=>r.label+' · '+r.cell+' melewatkan '+r.items.join(', ')+'.\n'+r.before+' → '+r.after+' · Rp'+r.previous+' → Rp'+r.corrected).join('\n')+
+ '\nTotal dan pajak dihitung ulang. Excel sumber tetap utuh.';
+$('rupiah').textContent='Rp'+data.amount.toLocaleString('id-ID');$('words').textContent=data.words;
+$('items').replaceChildren();$('detail').hidden=!data.rows.length;
+let hasRaw=false;const rawRows=data.raw_rows||[];
+const colMap={3:'volume',4:'harga',5:'jumlah'};
+data.rows.forEach(([type,...r],idx)=>{
+ let tr=$('items').insertRow();tr.className=type;
+ const raw=rawRows[idx];
+ if(raw){tr.dataset.volume=raw.volume;tr.dataset.harga=raw.harga;tr.dataset.jumlah=raw.jumlah}
+ r.forEach((item,ci)=>{
+  let td=tr.insertCell();td.textContent=item;
+  const key=colMap[ci];
+  if(raw&&key&&bedaDesimal(raw[key],item)){
+   hasRaw=true;
+   const span=document.createElement('span');span.className='raw-val';
+   span.title='Nilai asli Excel: '+raw[key];
+   span.textContent=fmtAsli(raw[key]);
+   td.append(span);
+  }
+ });
+});
+const anyItem=rawRows.some(Boolean);
+$('rawHint').hidden=!anyItem;
+$('copyJson').hidden=!anyItem;
+$('copyJson').textContent='Salin JSON nilai asli';
+$('rawHint').textContent=hasRaw
+ ?'Angka hijau adalah nilai asli dari Excel (tanpa pembulatan 2 desimal) untuk input manual. File autoinput.json juga disematkan di dalam PDF gabungan.'
+ :'Semua angka sudah pas pada 2 desimal. File autoinput.json tetap disematkan di dalam PDF gabungan.';
+}
+$('copyJson').onclick=()=>run(async()=>{
+ checkSubtotals();
+ await navigator.clipboard.writeText(buildAutoinputJson());
+ $('copyJson').textContent='JSON disalin';
+});
+const rupiah=n=>'Rp'+Number(n).toLocaleString('id-ID');
+function clearCorrection(restore=true){
+ if(restore&&correctionView&&data){data=correctionView.original;tabel()}
+ correctionView=null;reviewToken='';reviewDecision='';
+ $('correctionReview').hidden=$('correctionStatus').hidden=$('correctionPreview').hidden=$('applyCorrection').hidden=true;
+ $('correctionIssues').replaceChildren();$('check').checked=false;
+}
+function dirtyCorrection(){
+ reviewToken='';reviewDecision='';$('correctionStatus').hidden=$('correctionPreview').hidden=$('applyCorrection').hidden=true;
+ if(correctionView){data=correctionView.original;correctionView.previewed=false;tabel()}
+ $('check').checked=false;$('result').hidden=true;
+}
+async function checkSpk(){
+ if(!val('spk_nama'))throw Error('Isi judul pekerjaan sesuai SPK atau pilih baris SIGAP.');
+ clearCorrection();
+ const response=await post('review',state());correctionView=response;
+ const report=response.report;
+ $('correctionReview').hidden=false;
+ $('correctionTitle').textContent=(report.title_diff?'Judul BOQ berbeda dari SPK. ':'Judul BOQ sama dengan SPK. ')+report.issues.length+' baris perlu diperiksa. Referensi: '+report.source+' ('+report.sheet_count+' sheet).';
+ $('correctionNotes').replaceChildren();
+ for(const note of report.notes){const li=document.createElement('li');li.textContent=note;$('correctionNotes').append(li)}
+ $('correctionRename').checked=report.title_diff;
+ for(const issue of report.issues){
+  const box=document.createElement('div');box.className='correction-item';
+  const title=document.createElement('b');title.textContent='Baris '+issue.row+' · '+issue.label;
+  const context=document.createElement('p');context.className='hint';context.textContent=[issue.group,issue.location].filter(Boolean).join(' · ');
+  const reason=document.createElement('p');reason.textContent=issue.reasons.join('. ')+'.';
+  const price=document.createElement('p');price.className='hint';price.textContent='Saat ini: Rp'+issue.price+' / '+issue.unit+' · volume '+Number(issue.volume).toLocaleString('id-ID',{maximumFractionDigits:10})+' · jumlah Rp'+issue.amount;
+  const label=document.createElement('label');label.textContent='Pilihan koreksi baris '+issue.row;
+  const select=document.createElement('select');select.dataset.correctionRow=issue.row;select.setAttribute('aria-label','Koreksi baris '+issue.row);
+  select.append(choice('Pertahankan baris ini',''));
+  for(const option of issue.options){const source=option.sources[0];select.append(choice(option.label+' — Rp'+option.price+' / '+issue.unit+' ('+option.count+' referensi; '+source.sheet+'!'+source.cell+')',option.id))}
+  select.onchange=dirtyCorrection;label.append(select);
+  box.append(title,context,reason,price,label);
+  if(issue.options.length){
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Lihat sumber harga';details.append(summary);
+   for(const option of issue.options){const p=document.createElement('p');p.className='hint';p.textContent=option.label+' Rp'+option.price+': '+option.sources.map(s=>s.sheet+'!'+s.cell).join('; ');details.append(p)}
+   box.append(details);
+  }
+  $('correctionIssues').append(box);
+ }
+}
+async function previewCorrection(){
+ if(!correctionView)throw Error('Periksa kesesuaian BOQ terlebih dahulu.');
+ dirtyCorrection();
+ const choices=Object.fromEntries(Array.from(document.querySelectorAll('[data-correction-row]'),s=>[s.dataset.correctionRow,s.value]));
+ const response=await post('review',{...state(),correction_choices:choices,correction_rename:$('correctionRename').checked});
+ correctionView={...response,previewed:true};const report=response.report;
+ $('correctionPreview').hidden=false;$('applyCorrection').hidden=!response.proposal;
+ $('correctionError').hidden=!report.error;$('correctionError').textContent=report.error;
+ $('correctionAmounts').textContent='Sebelum '+rupiah(report.amount_before)+(response.proposal?' → Sesudah '+rupiah(report.amount_after)+' · Selisih '+rupiah(report.amount_after-report.amount_before):' · Usulan belum dapat dihitung')+(report.renamed?' · Judul akan mengikuti SPK.':' · Judul dipertahankan.');
+ $('correctionChanges').replaceChildren();$('correctionTotals').replaceChildren();
+ for(const change of report.changes){const tr=$('correctionChanges').insertRow();for(const text of ['Baris '+change.row+' · '+change.before,change.after,change.volume+' '+change.unit,'Rp'+change.price_before+' → Rp'+change.price_after,'Rp'+change.amount_before+' → Rp'+change.amount_after])tr.insertCell().textContent=text}
+ for(const total of report.totals){const tr=$('correctionTotals').insertRow();for(const text of [total.label,'Rp'+total.before,'Rp'+total.after])tr.insertCell().textContent=text}
+}
+function acceptCorrection(decision){
+ if(decision==='apply'&&(!correctionView?.previewed||!correctionView.proposal))throw Error('Hitung pratinjau perubahan terlebih dahulu.');
+ if(correctionView)data=decision==='apply'?correctionView.proposal:correctionView.original;
+ reviewToken=decision==='apply'?correctionView.review_token:'';reviewDecision=decision;
+ if(decision==='apply'&&correctionView.report.renamed)$('nama').value=data.nama;
+ tabel();
+ $('warn').textContent=data.warn.join(' • ');$('warn').className=data.warn.length?'warn':'';
+ $('correctionStatus').hidden=false;$('correctionStatus').textContent=decision==='apply'?'Perubahan dikonfirmasi. BOQ, surat, dan nominal pencatatan memakai '+rupiah(data.amount)+'.':'Dikonfirmasi: lanjut dengan rincian BOQ semula, '+rupiah(data.amount)+'.';
+ $('check').checked=false;$('result').hidden=true;
+}
+$('reviewSpk').onclick=()=>run(checkSpk);
+$('previewCorrection').onclick=()=>run(previewCorrection);
+$('applyCorrection').onclick=()=>run(()=>acceptCorrection('apply'));
+$('keepCorrection').onclick=()=>run(()=>acceptCorrection('keep'));
+$('correctionRename').onchange=dirtyCorrection;
+for(let k of ['job','letter','file'])$(k).onchange=()=>run(async()=>{
+delete files[k];$('result').hidden=true;$('check').checked=false;
+ui.files(files,mode);
+
+if(k==='file'){reset();setTabs([]);$('tabBox').hidden=true}
+let f=$(k).files[0];if(!f)return;
+let ext=f.name.split('.').pop().toLowerCase();
+if(!$(k).accept.split(',').includes('.'+ext))throw Error('Jenis file tidak sesuai.');
+let res=await post('upload/'+ext,f);files[k]=res.id;ui.files(files,mode);
+if(k==='file'&&mode==='excel'){$('tabBox').hidden=false;setTabs(res.tabs.map(s=>choice(s,s)),res.tabs.length===1?res.tabs[0]:'');if(res.tabs.length===1)await load()}
+if(k==='file'&&mode==='pdf')await load();
+refreshChoice()});
+$('tab').onchange=()=>val('tab')?run(load):reset();
+function switchMode(next){
+ if(editing||projectId){location.href='/#'+next;return}
+ if($('join').disabled||next===mode)return;
+ history.replaceState(null,'','/#'+next);
+ change(next);
+}
+document.querySelectorAll('#sourceModes button').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+for(const id of ['tabGabung','tabSurat'])$(id).onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();
+ if(!$(id).hasAttribute('aria-current'))switchMode(id==='tabGabung'?'gabung':'excel');
+ window.scrollTo(0,0);
+};
+document.addEventListener('input',e=>{
+ if(e.target.id==='spk_nama'&&correctionView){$('correctionReview').hidden=true;$('correctionStatus').hidden=false;$('correctionStatus').textContent='Judul SPK diperbarui. Data tetap bisa disimpan; klik Periksa kesesuaian BOQ jika ingin usulan baru.'}
+ if(!['check','tabSearch'].includes(e.target.id)){$('check').checked=false;$('copied').textContent='';$('result').hidden=true}
+});
+$('tgl').onchange=()=>{
+ const n=val('nomor');
+ if(n && (!val('tgl')||!n.endsWith('/'+period())))$('nomor').value='';
+ $('check').checked=false;
+};
+
+const months='januari februari maret april mei juni juli agustus september oktober november desember'.split(' ');
+function iso(s){s=(s||'').toLowerCase().trim();let m=s.match(/^(\d{4})-(\d\d)-(\d\d)/);if(m)return m[0];
+m=s.match(/^(\d{1,2})[ ./-]+([a-z]+|\d{1,2})[ ./-]+(\d{4})/);if(!m)return '';
+return [m[3],String(+m[2]||months.indexOf(m[2])+1).padStart(2,'0'),m[1].padStart(2,'0')].join('-')}
+function tabSA(){return mode==='excel'?val('tab').match(/\b\d{6,}\b/)?.[0]:''}
+$('pasted').oninput=()=>{
+ rows=val('pasted').split(/\r?\n/).filter(Boolean).map(r=>r.split('\t').map(t=>t.trim()));
+ let head=rows[0]||[];
+ if(head.some(s=>/^(nomor|no\.?|tgl|tanggal)\s*(spk|undangan)/i.test(s)))rows.shift();
+ else if(head.length>=5 && iso(head[1]) && /SPK/i.test(head[2]))head=['ID','TANGGAL SPK','NOMOR SPK','NAMA PEKERJAAN','LOKASI PEKERJAAN','PENGAWAS LAPANGAN','TANGGAL VERIF','STATUS','AKSI'].slice(0,head.length);
+ else head=head.map((_,i)=>'Kolom '+(i+1));
+ jobCol=head.findIndex(h=>/^nama\s*pekerjaan/i.test(h));
+ locCol=head.findIndex(h=>/^lokasi/i.test(h));
+ $('cols').hidden=!rows.length;
+ [/^(no\.?|nomor)\s*spk/i,/(tgl|tanggal)\.?\s*spk/i,/(tgl|tanggal)\.?\s*undangan/i].forEach((re,i)=>{
+ let s=$('c'+(i+1));s.replaceChildren(choice('Isi manual',-1),...head.map((h,j)=>choice(h,j)));s.value=String(head.findIndex(h=>re.test(h)))});
+ matches()
+};
+function matches(){
+ const sa=tabSA()||val('lokasi').match(/\b\d{6,}\b/)?.[0];
+ const terms=(mode==='excel'&&val('tab')!=='Sheet1'?val('tab'):val('lokasi')).toLowerCase().split(/\W+/).filter(s=>s.length>2);
+ const ranked=rows.map(r=>{let t=r.join(' | ').toLowerCase(),where=(r[locCol]||t).toLowerCase();
+ return {r,t,score:(sa&&where.includes(sa)?100:0)+terms.filter(k=>where.includes(k)).length}}).filter(e=>e.t.includes(val('search').toLowerCase())).sort((a,b)=>b.score-a.score);
+ $('matches').replaceChildren();
+ for(let {r} of ranked.slice(0,10)){
+  let b=document.createElement('button');b.className='match';b.textContent=r.join(' · ');
+  b.onclick=()=>chooseSpk({lokasi:r[locCol]||'',nama:r[jobCol]||'',spk:(r[val('c1')]||'').replace(/\s*\/\s*/g,'/'),
+   tgl:iso(r[val('c2')]),undangan:iso(r[val('c3')])},'pasted');
+  $('matches').append(b)
+ }
+}
+function chooseSpk(row,field){
+ const box=$('selected'),{nama,lokasi,spk,tgl}=row;
+ clearCorrection();
+ if(field==='pasted')$('undangan').value=row.undangan||'';
+ $('spk').value=spk;$('tgl').value=tgl;$('spk_nama').value=nama;
+ $('nomor').value='';$('check').checked=false;$('copied').textContent='';$('result').hidden=true;
+ box.hidden=false;box.textContent=(field==='pasted'?'Pilihan SIGAP':'SPK '+cv)+' · '+[spk,nama,lokasi].filter(Boolean).join(' · ');
+ if(tabSA()&&lokasi&&!lokasi.includes(tabSA()))box.textContent+=' — Nomor SA '+tabSA()+' pada nama tab tidak muncul di lokasi ini. Periksa kembali.';
+ if(mode==='excel'&&lokasi&&nama){
+  if(field==='nama'||field==='lokasi'){$('nama').value=nama;$('lokasi').value=lokasi;}
+  else if(field!=='pasted'&&field!=='handoff'&&!val('lokasi'))$('lokasi').value=lokasi;
+  if(val('nama')!==nama||val('lokasi')!==lokasi){
+   const apply=document.createElement('button');apply.textContent='Gunakan nama dan lokasi SPK untuk BOQ dan surat';
+   apply.onclick=()=>{$('nama').value=nama;$('lokasi').value=lokasi;$('check').checked=false;$('copied').textContent='';$('result').hidden=true;apply.remove();msg('Nama dan lokasi SPK sudah diterapkan.')};
+   box.append(document.createElement('br'),apply);
+  }
+ }
+ msg('Periksa kembali data SPK dan isi tanggal undangan dari dokumen terkait.');
+}
+$('spk').addEventListener('input',()=>{
+ if(!$('selected').hidden){
+  $('selected').hidden=true;$('tgl').value='';$('nomor').value='';$('spk_nama').value='';clearCorrection();
+ }
+});
+let mergeSpk=null;
+$('mergeLokasi').addEventListener('input',()=>{mergeSpk=null;});
+function useMergeLocation(row){
+ $('mergeLokasi').value=row.lokasi;
+ $('mergeLokasi').dispatchEvent(new Event('input',{bubbles:true}));
+ mergeSpk=row;
+}
+spkBii.bind(['mergeLokasi'],()=>mode==='gabung',useMergeLocation);
+spkBii.bind(['spk','nama','lokasi','spk_nama'],()=>!editing&&['excel','pdf'].includes(mode),chooseSpk,
+ ()=>[val('lokasi'),val('tab'),val('nama')].join(' '));
+$('search').oninput=$('lokasi').oninput=matches;
+function period(){let d=val('tgl');if(!d)throw Error('Isi tanggal SPK.');return d.slice(5,7)+'/'+d.slice(0,4)}
+function surat(){const p=CVS[cv].prefix,re=new RegExp('^(\\d+)\\/'+p+'\\/(\\d{2}\\/\\d{4})$','i'),n=val('nomor').match(re);if(!n||n[2]!==period())throw Error('Nomor harus sesuai tanggal SPK dan berakhiran /'+p+'/'+period()+'.');return +n[1]}
+function complete(){if(keys.slice(0,5).some(k=>!val(k)))throw Error('Lengkapi nama, lokasi, nomor SPK dan kedua tanggal.')}
+function checkSubtotals(){
+ if(mode!=='excel')return;
+ const errors=data?.sum_errors||[],repairs=data?.subtotal_repairs||[];
+ if(errors.length||(repairs.length&&!$('acceptSubtotal').checked)){
+  $('subtotalBox').scrollIntoView({block:'center'});
+  throw Error(errors[0]||'Konfirmasi item yang terlewat pada langkah 2 sebelum menyimpan.');
+ }
+}
+async function generate(action,confirmed=false){
+checkSubtotals();
+if(editing&&!revision)throw Error('Buka kembali gabungan melalui Riwayat berkas.');
+if(mode==='gabung'&&!(files.job&&files.letter&&files.file))throw Error('Pilih ketiga PDF.');
+if(mode==='gabung'&&!val('mergeLokasi'))throw Error('Isi lokasi pengerjaan untuk nama PDF gabungan.');
+if(action==='create'){complete();if(editing||!auto())surat();if(!editing&&!$('check').checked)throw Error('Periksa data lalu centang konfirmasi.')}
+if(editing&&!confirmed){showRevision();return}
+$('result').hidden=true;
+if(action==='create'&&auto()&&!editing)msg('Memeriksa nomor, membuat PDF, lalu mencatat surat di Google Sheets…');
+const request={...state(),action};
+if(projectId){
+ if(!projectSource)throw Error('Buka kembali pekerjaan untuk memuat RAB.');
+ Object.assign(request,{project:projectId,stamp:projectSource.stamp});
+}
+if(mode==='gabung'){
+ const row=mergeSpk?.cv===cv&&mergeSpk.lokasi===request.lokasi?mergeSpk:null;
+ Object.assign(request,{spk:row?.spk||'',nama:row?.nama||'',tgl:row?.tgl||'',nomor:''});
+}
+if(mode==='excel'&&$('acceptSubtotal').checked)request.accepted_subtotals=data.subtotal_repairs;
+if(editing)Object.assign(request,{revision:revision.revision,cara:mode==='excel'&&$('syncRevision').checked?'revisi':'lokal',checked:true,archive:$('archiveOld').checked});
+let r=await post('make',request);$('result').hidden=false;
+if(projectSource)projectSource.stamp=r.stamp;
+$('done').textContent=r.counts.length?'PDF gabungan • '+r.counts.reduce((a,b)=>a+b)+' halaman ('+r.counts.join(' + ')+')':'Berkas tersimpan';
+$('record').hidden=!r.register;
+if(r.register){
+ let t=r.register;$('record').textContent=(r.revision?'Revisi terkonfirmasi':t.existing?'Sudah tercatat':'Berhasil dicatat')+' • '+t.nomor+' • Lihat baris '+t.row+' ↗';
+ $('record').href=book+'&range=A'+t.row+':G'+t.row;
+ $('status').textContent='Terkonfirmasi • '+t.nomor+' • baris '+t.row;
+ $('check').checked=false;
+}
+if(r.revision){$('done').textContent='Revisi tersimpan · '+$('done').textContent;$('check').checked=false;}
+$('note').textContent=r.notice.join(' ');$('folder').textContent='Folder: '+(r.folder_path||'Hasil / '+r.folder);
+if(r.collection_file)$('folder').append(document.createElement('br'),'Salinan PDF gabungan · '+r.collection_file);
+$('links').replaceChildren();for(let f of r.files){let a=document.createElement('a');a.className='link';a.target='_blank';a.textContent=f;a.href='/'+(r.download_prefix||'hasil')+'/'+token+'/'+encodeURIComponent(r.folder)+'/'+encodeURIComponent(f);$('links').append(a)}
+if(projectId){
+ const link=document.createElement('a');link.className='link';link.href=$('projectBack').href;
+ link.textContent='Lihat pekerjaan';$('links').append(link);
+}
+$('result').scrollIntoView({behavior:'smooth'})}
+for(let id of ['boq','create','join'])$(id).onclick=()=>run(()=>generate(id));
+for(const link of [$('tabHistory'),$('tabSpk')])link.onclick=()=>{link.target=Object.keys(files).length||data||val('mergeLokasi')?'_blank':'_self';};
+function setMode(){change(['excel','pdf','contoh'].includes(location.hash.slice(1))?location.hash.slice(1):'gabung')}
+function selectRevision(next){
+ const excel=next==='excel';
+ if(mode===next)return;
+ if(mode&&Object.keys(files).some(key=>files[key]!==revision.files[key])&&!confirm('Beralih akan melepas berkas pengganti yang dipilih. Lanjutkan?'))return;
+ change(next);refreshCV();
+ const old=revision.old;
+ $('sourceModes').hidden=true;
+ $('editRab').hidden=!old;
+ $('editRab').classList.toggle('primary',excel);
+ $('editPdf').classList.toggle('primary',!excel);
+ $('revisionHint').textContent=excel?
+  'Pekerjaan lama sudah dimuat. Pilih Excel dan tab yang benar untuk membuat ulang BOQ, surat, gabungan dan data autoinput.':
+  (old?'':'Data surat tidak lengkap untuk mengganti RAB otomatis. ')+'Klik bagian yang ingin diganti. Jika harga berubah, ganti surat dan BOQ sekaligus. Periksa lampiran autoinput di BOQ pengganti.';
+ files=excel?{job:revision.files.job}:{...revision.files};
+ $('mergeLokasi').value=old?.lokasi||revision.location;
+ $('jobText').textContent='Pekerjaan';
+ $('fileText').textContent=excel?'RAB pengganti':'BOQ';
+ $('join').textContent='Periksa revisi gabungan';
+ $('biiSpkList').hidden=$('pasted').closest('details').hidden=$('boq').hidden=true;
+ $('check').parentElement.hidden=true;
+ $('check').checked=false;
+ ui.files(files,next);
+}
+async function startRevision(){
+ $('sources').hidden=true;$('revisionBox').hidden=false;
+ revision=await post('revisi/buka',{folder:editQuery.get('edit'),prefix:editQuery.get('prefix'),pdf:editQuery.get('pdf')});
+ const old=revision.old;
+ $('revisionIdentity').textContent=old?
+  [old.nama,old.lokasi,'SPK '+old.spk+' · Surat '+old.nomor,'RAB sebelumnya · '+(old.tab||'Tab tidak diketahui')+' · '+rupiah(old.amount)].join('\n'):editQuery.get('pdf');
+ cv=old?.cv||window.BII_CONFIG.user.cvs[0];
+ $('sources').hidden=false;
+ $('editRab').onclick=()=>selectRevision('excel');
+ $('editPdf').onclick=()=>selectRevision('gabung');
+ selectRevision(old?'excel':'gabung');
+}
+function showRevision(){
+ const old=revision.old,excel=mode==='excel',changed=[];
+ for(const [k,label] of [['job','Pekerjaan'],['letter','Surat'],['file','BOQ']]){
+  if(files[k]!==revision.files[k]&&(!excel||k==='job'))changed.push(label+' · '+$(k).files[0]?.name);
+ }
+ if(excel)changed.push('Surat '+old.nomor+' · SPK '+old.spk,old.nama,old.lokasi,
+  'Sebelum · '+(old.tab||'RAB lama')+' · '+rupiah(old.amount),
+  'Sesudah · '+val('tab')+' · '+rupiah(data.amount));
+ else changed.push('Lokasi keluaran · '+val('mergeLokasi'));
+ $('revisionSummary').textContent=changed.join('\n');
+ const warn=[];
+ if(excel&&data.subtotal_repairs?.length)warn.push(...data.subtotal_repairs.map(r=>r.cell+' mencakup '+r.items.join(', ')+'.'));
+ if(excel&&val('tab')===old.tab)warn.push('Tab masih sama. Pastikan rincian sudah diperbaiki.');
+ if(excel&&/flush/i.test(old.nama)&&!/flush/i.test(val('tab')))warn.push('Pekerjaan Flushing, tetapi nama tab tidak memuat kata Flushing. Periksa kembali rinciannya.');
+ if(!excel&&files.file!==revision.files.file&&files.letter===revision.files.letter)warn.push('Surat lama tetap digunakan. Pastikan nominal dan SPK sama.');
+ if(excel&&correctionView){
+  const report=correctionView.report,applied=reviewDecision==='apply'?report.changes:[];
+  const pending=report.issues.filter(issue=>!applied.some(change=>issue.row===change.row));
+  if(applied.length)warn.push(applied.length+' koreksi diterapkan.');
+  if(pending.length)warn.push('Tetap memakai rincian asli untuk '+pending.length+' baris yang ditandai, termasuk '+pending.slice(0,4).map(i=>i.row+' · '+i.label).join(', ')+'. Periksa langkah 3 bila perlu.');
+ }else if(excel)warn.push('Pemeriksaan rincian otomatis belum tersedia. Periksa harga dan volume secara manual.');
+ $('revisionWarning').hidden=!warn.length;$('revisionWarning').textContent=warn.join('\n');
+ $('syncLabel').hidden=!excel;
+ if(!excel)$('syncRevision').checked=false;
+ updateRevisionHint();$('revisionDialog').showModal();
+}
+function updateRevisionHint(){
+ const sync=$('syncRevision').checked;
+ $('syncHint').textContent=sync?'Memerlukan Apps Script terbaru. Setelah PDF berhasil, hanya catatan validasi di kolom E yang diperbarui. Nomor dan isi A–G tetap.':
+ 'Berkas disimpan di folder baru tanpa mengubah Google Sheets. Jika nominal berubah, register masih mengenali nominal sebelumnya.';
+ $('confirmRevision').textContent=sync?'Simpan dan perbarui penanda':'Simpan revisi lokal';
+}
+$('syncRevision').onchange=updateRevisionHint;
+$('confirmRevision').onclick=()=>{
+ $('revisionDialog').close();
+ run(()=>generate(mode==='excel'?'create':'join',true));
+};
+async function openProjectLetter(){
+ $('projectBack').href=$('tabProjects').href='/pekerjaan?project='+encodeURIComponent(projectId);
+ $('projectTrail').hidden=false;$('projectLabel').textContent='Memuat RAB aktif…';
+ change('excel');
+ $('sourceModes').hidden=$('sources').hidden=$('company').hidden=true;
+ const ready=await post('pekerjaan/buka',{project:projectId,part:'surat'});
+ const row=ready.row;
+ cv=row.cv;refreshCV();files={file:ready.file};
+ if(ready.job)files.job=ready.job;
+ setTabs([choice(ready.tab,ready.tab)],ready.tab);
+ await load();
+ if(data.amount!==ready.amount){
+  $('workflow').hidden=true;
+  throw Error('Nominal Excel berbeda dari versi aktif. Periksa RAB dari halaman pekerjaan.');
+ }
+ for(const k of ['nama','lokasi','spk','tgl','spk_nama']){
+  $(k).value=k==='spk_nama'?row.nama:row[k];$(k).readOnly=true;
+ }
+ chooseSpk(row,'handoff');
+ $('projectLabel').textContent=row.cv+' · '+row.spk+' · RAB aktif'+(ready.job?' + Pekerjaan.pdf':' · Tanpa PDF pekerjaan');
+ $('biiSpkList').hidden=$('pasted').closest('details').hidden=$('boq').hidden=true;
+ $('locationHint').textContent='Identitas mengikuti SPK. Isi tanggal undangan dan periksa nomor surat sebelum membuat berkas.';
+ if(ready.number){
+  $('cara').value='ulang';$('nomor').value=ready.number;refreshChoice();
+ }
+ projectSource=ready;
+}
+if(projectId)run(openProjectLetter);
+else if(editing)run(startRevision);
+else{window.addEventListener('hashchange',setMode);setMode();refreshCV();}
+if(!editing&&mode==='gabung')spkBii.selected().then(row=>{if(row&&mode==='gabung'&&!val('mergeLokasi')){cv=row.cv;refreshCV();useMergeLocation(row);}}).catch(e=>msg(e.message));
+if(!projectId&&!editing&&editQuery.has('persiapan'))run(async()=>{
+ const saved=sessionStorage.getItem('bii-persiapan');
+ if(!saved)throw Error('Buka halaman persiapan dan pilih Lanjut ke surat penawaran.');
+ const ready=JSON.parse(saved);
+ if(ready.token!==token)throw Error('Sesi aplikasi sudah berganti. Pilih kembali RAB.xlsx dan Pekerjaan.pdf yang telah disimpan.');
+ cv=ready.cv||'BII';change('excel');refreshCV();files={file:ready.file};
+ if(ready.job)files.job=ready.job;
+ setTabs([choice('RAB','RAB')],'RAB');$('tabBox').hidden=false;
+ await load();
+ $('nama').value=ready.nama;$('lokasi').value=ready.lokasi;$('spk').value=ready.spk||'';
+ if(ready.spk){
+  const row=await spkBii.number(ready.spk);
+  if(row)chooseSpk(row,'handoff');
+ }
+ ui.files(files,mode);
+ $('workflow').scrollIntoView({behavior:'smooth'});
+});
+</script></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riwayat berkas · BII Dokumen</title>
+<link rel="stylesheet" href="/ui.css">
+<body data-page="history">
+<header id="topbar"><button class="help" data-help><i data-icon="help"></i>Panduan</button></header>
+<main>
+<div class="page-title"><div><h1 id="pageTitle">Riwayat berkas</h1><p id="subtitle"></p></div>
+<div class="flex"><button hidden id="openStorage"><i data-icon="folder"></i>Arsip SPK</button><button data-collection><i data-icon="folder"></i>Folder PDF gabungan</button><button id="reloadHistory"><i data-icon="refresh"></i>Muat ulang</button></div></div>
+<div id="collectionStatus" class="err" role="status"></div>
+<div class="notice" id="historyWarning" role="alert" hidden></div>
+<section class="card archive" aria-label="Daftar hasil">
+ <div class="archive-tools">
+  <div class="with-icon"><i data-icon="search"></i><input type="search" id="historySearch" placeholder="Cari lokasi, pekerjaan, SPK, atau nama berkas…" aria-label="Cari berkas"></div>
+  <select id="historyFormat" aria-label="Format berkas"><option value="">Semua format</option><option value="pdf">PDF</option><option value="xlsx">Excel</option><option value="docx">Word</option><option value="json">JSON</option></select>
+  <select id="historySort" aria-label="Urutan hasil"><option value="new">Terbaru</option><option value="old">Terlama</option></select>
+ </div>
+ <div id="historyFilters" role="group" aria-label="Jenis hasil"></div>
+ <div class="archive-summary"><span id="historyCount" role="status">Membaca folder hasil…</span><button id="historyReset" hidden>Hapus filter</button></div>
+ <div id="historyRows"></div>
+ <div id="historyEmpty" hidden><i data-icon="folder"></i><h2 id="emptyTitle"></h2><p class="hint" id="emptyHint"></p></div>
+ <button id="historyMore" hidden>Tampilkan lainnya</button>
+</section>
+<footer>Riwayat membaca folder Hasil dan Penawaran Awal Abhinaya di komputer ini. Berkas yang sudah dihapus atau dipindahkan ke luar kedua folder tidak akan muncul.</footer>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/riwayat.js"></script>
+</body></html>

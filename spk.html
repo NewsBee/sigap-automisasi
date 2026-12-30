@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPK Belum DED · BII Dokumen</title>
+<link rel="stylesheet" href="/ui.css">
+<body data-page="spk">
+<header id="topbar"><button class="help" data-help><i data-icon="help"></i>Panduan</button></header>
+<main>
+<div class="page-title"><div><h1 id="pageTitle">SPK Belum DED</h1><p id="subtitle"></p></div>
+<div class="flex"><button id="reloadSpk"><i data-icon="refresh"></i>Muat ulang</button>
+<button id="updateSpk" class="primary">Perbarui SPK</button></div></div>
+<div id="spkNotice" role="status" class="sum" hidden></div>
+<section class="card">
+<div class="section-head spk-head">
+<label>Perusahaan<select id="spkCV"><option value="BII">CV. Bara Intan Internusa</option><option value="AA">CV. Abhinaya Abadi</option></select></label>
+<details id="importLog"><summary>Riwayat pembaruan</summary><div id="importEntries"></div></details>
+</div>
+<div class="spk-tools">
+<div class="with-icon"><i data-icon="search"></i><input id="spkQuery" type="search" placeholder="Cari nomor SPK, SA, pekerjaan, atau lokasi…" aria-label="Cari SPK"></div>
+<select id="supervisor" aria-label="Pengawas lapangan"><option value="">Semua pengawas</option></select>
+</div>
+<p id="spkStatus" class="hint" role="status">Membaca daftar SPK…</p>
+<div id="spkRows"></div>
+</section>
+<footer>Pembaruan berasal dari input admin. Perubahan di sini tidak dikirim ke SIGAP.</footer>
+<dialog id="spkImport" aria-labelledby="importTitle">
+<div class="dialog-title"><h2 id="importTitle">Perbarui SPK</h2><button class="icon-button" aria-label="Tutup" data-close><i data-icon="close"></i></button></div>
+<div id="importInputs">
+<div class="flex source-choice">
+<button data-input="csv">Unggah CSV</button><button data-input="paste">Tempel tabel</button><button data-input="one">Input satu SPK</button></div>
+<div id="csvInput"><label>Pilih daftar.csv hasil SIGAP-Bot<input type="file" id="spkCsv" accept=".csv,.txt,.tsv"></label>
+<p class="hint">Gunakan hasil ekspor Belum DED dari folder spk-belum-ded. Pastikan akun SIGAP sesuai CV di atas.</p></div>
+<div id="pasteInput" hidden><label>Tempel dari Excel atau CSV, termasuk baris judul<textarea id="spkPaste" rows="6" placeholder="ID;Tanggal SPK;Nomor SPK;Pekerjaan;Lokasi;Pengawas Lapangan;Tanggal Verif;Status"></textarea></label>
+<p class="hint">Kolom wajib meliputi Tanggal SPK, Nomor SPK, Pekerjaan dan Lokasi.</p></div>
+<div id="oneInput" class="grid" hidden>
+<label>Nomor SPK lengkap<input id="manualSpk" placeholder="Nomor lengkap dari SIGAP"></label>
+<label>Tanggal SPK<input type="date" id="manualDate"></label>
+<label class="all">Pekerjaan<input id="manualJob"></label>
+<label class="all">Lokasi<input id="manualLocation"></label>
+<label>Pengawas (opsional)<input id="manualSupervisor"></label>
+<label>ID SIGAP (opsional)<input id="manualId"></label></div>
+<div class="sum" id="importMode"><label><input type="checkbox" id="fullList">Gunakan sebagai daftar lengkap terbaru</label>
+<small id="modeInfo"></small></div>
+</div>
+<div id="importReview" hidden><div id="importTotals" class="sum"></div><div id="importDiff"></div></div>
+<p class="err" role="alert" id="importError"></p>
+<div class="action-row"><button id="importBack" hidden>Kembali</button><button class="primary" id="importNext">Periksa daftar</button></div>
+</dialog>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/spk.js"></script>
+</body></html>

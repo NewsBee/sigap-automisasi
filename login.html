@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BII Dokumen</title><link rel="stylesheet" href="/ui.css"></head>
+<body data-page="login">
+
+<main class="auth-wrap">
+<section class="card auth-box">
+<div class="auth-title"><span>B</span>BII Dokumen</div>
+<h1 id="title">Masuk ke aplikasi</h1>
+<p class="hint" id="tip">Gunakan akun kantor Anda.</p>
+<form id="login">
+<label id="setupLabel" hidden>Kode penyiapan<input id="setup" autocomplete="off"></label>
+<label id="nameLabel" hidden>Nama lengkap<input id="name" maxlength="120" autocomplete="name"></label>
+<label>Username<input id="username" required autocomplete="username" maxlength="60"></label>
+<label>Kata sandi<input id="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+<label id="repeatLabel" hidden>Ulangi kata sandi<input id="repeat" type="password" autocomplete="new-password"></label>
+<p class="err" id="error" role="alert"></p><button class="primary" id="submit">Masuk</button>
+</form></section></main>
+
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/login.js"></script>
+</body></html>

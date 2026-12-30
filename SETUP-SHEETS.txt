@@ -1,0 +1,106 @@
+BII 1.2   |   PENGATURAN GOOGLE SHEETS
+
+Tujuan
+Atur sheet_id dan sheet_gid register kantor di bii.local.json sebelum membuka aplikasi.
+
+Pengelola register mengatur satu proyek Apps Script dan satu deployment.
+Jika rekan kerja sudah memiliki URL dan kunci BII 1.2, gunakan layanan yang
+sama. Langsung ke bagian B. Tidak perlu mengubah akses berbagi spreadsheet.
+
+A   PERSIAPAN OLEH PENGELOLA
+Gunakan akun yang boleh mengedit register. Layanan berjalan atas nama pemilik
+deployment. Alamat web app harus dapat menerima POST dari aplikasi Windows
+tanpa sesi Google. Terapkan hanya bila kebijakan kantor mengizinkannya.
+
+1. Ekstrak ZIP. Buka JALANKAN.bat. Di browser, pilih Register surat lalu Hubungkan Google Sheets.
+2. Buat proyek baru di https://script.google.com/home dengan tombol New project.
+   Gunakan proyek tersendiri yang privat. Jangan menghapus kode di proyek lama.
+   Di aplikasi pilih Salin kode Apps Script. Tempel di Code.gs untuk mengganti
+   fungsi kosong proyek baru, beri nama proyek BII Register 1.2 dan simpan.
+   Jika menyalin NomorSurat.gs secara manual, isi BOOK_BII dan TAB_BII di editor Apps Script.
+3. Di sebelah Services / Layanan klik +. Tambahkan Google Sheets API versi v4
+   dengan nama Sheets. Jika proyek menggunakan Google Cloud terpisah, pastikan
+   layanan Google Sheets API di proyek tersebut aktif.
+4. Di aplikasi klik Buat dan salin kunci. Biarkan tab aplikasi terbuka.
+   Buka Project Settings / Setelan proyek di Apps Script. Di Script properties
+   tambah properti bernama BII_KEY. Tempel kunci persis seperti hasil salinan,
+   lalu simpan. Jangan tempel kunci di kode, sel spreadsheet, log, atau chat.
+5. Kembali ke Editor. Pilih ujiBII di daftar fungsi lalu klik Run / Jalankan.
+   Periksa izin yang diminta Google dan setujui hanya jika diizinkan kantor.
+   Periksa Execution log. Pastikan nama tab dan nomor terakhir sesuai.
+   ujiBII tidak membuat surat ataupun menambah baris. Jangan menjalankan doPost
+   langsung dari editor karena fungsi itu memerlukan pesan aplikasi.
+6. Deploy → New deployment → pilih jenis Web app. Pilih Execute as Me
+   dan Who has access = Anyone (termasuk pemanggil tanpa login Google).
+   Klik Deploy dan salin Web app URL dengan akhiran /exec, bukan /dev.
+   Bila pilihan ini tidak tersedia atau dilarang, jangan membuka akses file
+   spreadsheet. Hubungi pengelola Google Workspace untuk jalur yang diizinkan.
+7. Kembali ke aplikasi yang sama. Tempel URL /exec. Kunci sudah ada di kolom
+   bertanda BII_KEY. Klik Uji dan simpan koneksi. Periksa kembali nama tab dan
+   nomor terakhir. Simpan nomor surat baru hanya ketika benar-benar diperlukan.
+
+B   KOMPUTER LAIN
+Gunakan URL dan kunci dari pengelola yang berwenang lewat saluran privat.
+Di Hubungkan Google Sheets isi dua kolom paling bawah. Klik Uji dan simpan
+koneksi. Jangan buat kunci baru kecuali sedang mengganti kunci semua operator.
+Pengaturan tersimpan untuk akun Windows setempat di
+%LOCALAPPDATA%\BII-Dokumen\sheets-v12.dat dengan perlindungan Windows DPAPI.
+Hapus berkas pengaturan ini untuk memutus koneksi di komputer tersebut.
+Jika kunci bocor, ganti BII_KEY di Script properties dan pada semua komputer.
+Untuk menghentikan layanan, arsipkan deployment dari Manage deployments.
+
+C   PEMBARUAN KOMPATIBILITAS CATATAN BII LAMA
+Versi terbaru mengirim penanda data saat ini dan penanda versi lama khusus BII.
+Data yang sama dapat mengenali catatan sebelum maupun sesudah pilihan CV ditambahkan.
+Nomor surat dan catatan lama tetap dipertahankan. Perubahan nominal, CV, atau
+data surat tetap diperiksa; kompatibilitas bukan persetujuan revisi data.
+1. Gunakan Salin kode Apps Script di aplikasi agar ID register sesuai dengan
+   bii.local.json. Tempel di proyek Apps Script yang SUDAH dipakai.
+2. Simpan, lalu perbarui deployment Web app yang sama ke versi kode terbaru.
+   Gunakan Deploy > Manage deployments > Edit > New version > Deploy.
+3. Jalankan ulang aplikasi di komputer operator dengan sinkron.py terbaru.
+   URL /exec, BII_KEY, dan isi register tidak perlu diganti.
+UJI_REGISTER.py menguji kedua format lewat simulasi lokal Apps Script menggunakan
+Node.js. Pengujian tersebut tidak mengakses atau menulis Google Sheets.
+
+REVISI NOMINAL RAB
+Untuk mengaktifkan sinkronisasi revisi, perbarui kode dan deployment yang
+sama mengikuti bagian C. Revisi lokal tetap dapat digunakan tanpa pembaruan.
+Pada Edit gabungan pilih Ganti RAB Excel, periksa isi, lalu centang pembaruan
+penanda. Isi pengaju persis seperti pada baris lama. Aplikasi mengirim nomor
+surat, identitas lama dan penanda nominal baru untuk memeriksa kecocokan.
+Setelah semua PDF berhasil dibuat, skrip memeriksa ulang SPK, nomor, CV,
+periode dan penanda. Hanya catatan validasi di sel E yang diperbarui.
+Sel A–G tetap berisi nilai semula. Jika terjadi konflik, periksa nomor pada
+baris yang disebutkan, pengaju dan versi lama. Jangan hapus catatan tersebut.
+Jika konfirmasi Google terputus, ulangi dari sumber dan isian yang sama.
+
+D   DATA DAN BATASAN
+- Pembuatan surat baru mengirim nama pekerjaan, lokasi, dua tanggal, nama
+  pengaju, kode CV, dan penanda identitas/data (termasuk penanda lama untuk BII).
+  File sumber, PDF, nomor SPK mentah
+  dan jumlah rupiah mentah tidak dikirim ke layanan Google Sheets.
+- Tujuh kolom yang diharapkan adalah A No., B Tanggal (tanggal undangan),
+  C Keterangan, D Lokasi, E Nomor Surat, F Nama CV., G Nama yang Mengajukan.
+  Bulan dan tahun di E mengikuti tanggal SPK. Nomor urut lanjut lintas bulan.
+  Kolom A dipertahankan jika sudah sesuai. Sel yang ada isinya tidak ditimpa.
+- Satu nomor SPK lengkap diperlakukan sebagai satu surat. Catatan pada sel E
+  berisi penanda BII12 untuk mengenali pengulangan. Jangan hapus penanda.
+  Jangan memakai nomor SPK pendek yang bisa berulang di periode berbeda.
+  Bila terjadi konflik, periksa baris bersangkutan sebelum melakukan perubahan.
+- Penguncian berlaku di satu proyek Apps Script. Hindari penulisan dari skrip
+  lain atau pengeditan manual serentak pada baris tujuan. Jika nomor bergeser,
+  aplikasi akan menyiapkan ulang PDF dengan nomor baru sebelum menerbitkan.
+- Siapa pun bisa menghubungi URL deployment. Skrip memeriksa tanda tangan
+  HMAC-SHA256 dan waktu permintaan sebelum membaca atau mengisi register.
+  Pemegang kunci bisa mengirim pencatatan sebagai pemilik deployment. Batasi
+  editor proyek dan penerima kunci. Periksa waktu Windows jika tes gagal.
+- Pengaturan ini tidak menghubungkan Google ke ChatGPT. Anda tetap mengelola
+  proyek dan spreadsheet. Tes koneksi membaca register tanpa menguji hak tulis.
+  Periksa baris pada penerbitan pertama dengan membuka tautan hasil.
+
+Dokumentasi teknis
+https://developers.google.com/apps-script/guides/web
+https://developers.google.com/apps-script/advanced/sheets
+https://developers.google.com/apps-script/guides/properties
+https://developers.google.com/workspace/sheets/api/guides/batch

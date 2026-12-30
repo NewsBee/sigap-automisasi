@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pekerjaan · BII Dokumen</title><link rel="stylesheet" href="/ui.css">
+</head>
+<body data-page="projects">
+<header id="topbar"><button class="help" data-help><i data-icon="help"></i>Panduan</button></header>
+<main>
+<div class="page-title"><div><h1 id="pageTitle">Pekerjaan</h1><p id="subtitle"></p></div>
+<div class="flex"><a id="backList" href="/pekerjaan" hidden>Semua pekerjaan</a><button id="reload"><i data-icon="refresh"></i>Muat ulang</button></div></div>
+<div id="projectMessage" role="status" class="notice" hidden></div>
+<section class="card" id="projectList" hidden>
+ <div class="project-filters">
+ <input id="search" type="search" placeholder="Cari nomor SPK, lokasi, pekerjaan atau pengawas…" aria-label="Cari pekerjaan">
+ <select id="companyFilter" aria-label="Perusahaan"><option value="">Semua CV</option><option>BII</option><option value="AA">Abhinaya</option></select>
+ <select id="stateFilter" aria-label="Status">
+ <option value="">Semua tahap</option><option value="started">Ada berkas</option>
+ <option value="arsip">Tinjau arsip</option><option value="paket">Siapkan berkas</option><option value="rab">Lengkapi RAB</option>
+ <option value="surat">Buat surat</option><option value="gabung">Gabungkan PDF</option><option value="lihat">Periksa gabungan</option><option value="siap">Siap input</option>
+ <option value="selesai">Input dicatat</option></select>
+ </div>
+ <div class="section-head"><small id="total"></small><a href="/spk">Perbarui daftar SPK</a></div>
+ <div id="projectRows"></div><button hidden id="more">Tampilkan lainnya</button>
+</section>
+<div id="detail" hidden>
+<section class="card project-overview">
+ <div class="section-head"><div class="flex"><b id="companyBadge"></b><strong id="number"></strong><span id="listed"></span></div>
+ <button id="openFolder"><i data-icon="folder"></i>Folder SPK</button></div>
+ <h2 id="jobName"></h2><div class="flex project-address"><i data-icon="pin"></i><span id="location"></span></div>
+ <div class="project-info"><div><small>Tanggal SPK</small><b id="issued"></b></div><div><small>Pengawas lapangan</small><b id="supervisor"></b></div><div><small>Nilai RAB aktif</small><b id="amount"></b></div></div>
+ <div class="project-next"><div><b id="nextTitle"></b><div id="nextNote"></div></div><div id="primary"></div></div>
+</section>
+<section class="card"><div class="section-head"><h2>Dokumen pekerjaan</h2><button id="readyJob">Gunakan PDF pekerjaan jadi</button></div>
+ <div id="stages"></div>
+</section>
+<section class="card"><div class="section-head"><h2>Riwayat versi</h2><a id="history">Buka riwayat berkas</a></div>
+ <div id="versions"></div>
+</section>
+</div>
+<dialog id="approvalDialog"><div class="dialog-title"><h2 id="approvalTitle">Periksa gabungan</h2><button data-close>Tutup</button></div>
+<div id="approvalReport"></div>
+<label id="approvalCheck"><input type="checkbox" id="checked">Saya sudah memeriksa PDF, SPK dan nominal versi ini.</label>
+<label id="approvalLabel"><span id="reasonLabel"></span><textarea id="approvalReason" maxlength="1000" rows="3"></textarea></label>
+<p class="err" id="approvalError" role="alert"></p>
+<div class="action-row"><button data-close>Kembali</button><button class="primary" id="approve">Setujui versi ini</button></div>
+</dialog>
+<dialog id="uploadDialog"><div class="dialog-title"><h2 id="uploadTitle"></h2><button data-close class="icon-button" aria-label="Tutup"><i data-icon="close"></i></button></div>
+<p class="hint" id="uploadInfo"></p><label>Pilih berkas<input type="file" id="upload"></label>
+<div class="err" id="uploadError" role="alert"></div>
+<div class="action-row"><button data-close>Batal</button><button class="primary" id="saveUpload">Simpan versi baru</button></div>
+</dialog>
+</main>
+<script>window.BII_TOKEN='__TOKEN__';</script><script src="/ui.js"></script><script src="/pekerjaan.js"></script>
+</body></html>
