@@ -12,7 +12,8 @@ import koreksi
 from dokumen import BASE, clean, raw_num
 from persiapan import number
 
-FILE = BASE / 'master_harga_lokal.json'
+from bii.settings import PRIVATE
+FILE = PRIVATE / 'master_harga_lokal.json'
 LOCK = threading.Lock()
 DATABASE = None
 PERSIAPAN = 'PEKERJAAN PERSIAPAN'

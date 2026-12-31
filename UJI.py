@@ -95,7 +95,7 @@ def uji_register():
     print('OK. Simulasi pencatatan tanpa akses ke Google Sheets.')
 def uji_folder_gabungan():
     import app
-    import threading
+    from uji_http import running
     from unittest.mock import patch
     from urllib.request import urlopen
     from urllib.error import HTTPError
@@ -149,22 +149,17 @@ def uji_folder_gabungan():
             # Both destinations must remain readable through the application.
             (old/'lama.pdf').write_bytes((out/'BOQ.pdf').read_bytes())
             (root/'outside.pdf').write_bytes(b'outside')
-            class DownloadTestHandler(app.Handler):
-                def session(self):return dict(user=dict(role='super'),token=app.TOKEN)
-            server=app.ThreadingHTTPServer(('127.0.0.1',0),DownloadTestHandler)
-            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-            base=f'http://127.0.0.1:{server.server_port}'
-            try:
+            with patch.object(app,'AUTH') as auth, running(app) as base:
+                auth.resolve.return_value=dict(user=dict(role='super'),token=app.TOKEN)
                 for name in result['files']:
-                    with urlopen(f"{base}/{result['download_prefix']}/{app.TOKEN}/{result['folder']}/{quote(name)}") as response:
+                    with urlopen(f"{base}/{result['download_prefix']}/file/{result['folder']}/{quote(name)}") as response:
                         assert response.read()==(out/name).read_bytes()
-                with urlopen(f'{base}/hasil/{app.TOKEN}/lama.pdf') as response:
+                with urlopen(f'{base}/hasil/file/lama.pdf') as response:
                     assert response.read()==(old/'lama.pdf').read_bytes()
-                for path in [f'/siap-print/{app.TOKEN}/%2e%2e/%2e%2e/outside.pdf','/siap-print/salah/'+result['folder']+'/BOQ.pdf']:
+                for path in [f'/siap-print/file/%2e%2e/%2e%2e/outside.pdf','/siap-print/salah/'+result['folder']+'/BOQ.pdf']:
                     try:urlopen(base+path)
                     except HTTPError as error:assert error.code==404
                     else:raise AssertionError('Tautan tidak sah dapat dibuka.')
-            finally:server.shutdown();server.server_close();thread.join()
     print('OK. Folder gabungan berisi 4 PDF, salinan utuh, urutan halaman, folder unik, kegagalan bersih, dan tautan hasil.')
 
 def uji_spk_dan_salinan():

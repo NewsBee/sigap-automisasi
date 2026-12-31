@@ -373,7 +373,7 @@ function resultLinks(container,result){
  }
  for(const message of result.notice||[]){const hint=document.createElement('p');hint.className='hint';hint.textContent=message;container.append(hint);}
 }
-function resultURL(result,file){return '/'+result.download_prefix+'/'+token+'/'+encodeURIComponent(result.folder)+'/'+encodeURIComponent(file);}
+function resultURL(result,file){return '/'+result.download_prefix+'/file/'+encodeURIComponent(result.folder)+'/'+encodeURIComponent(file);}
 $('saveDraft').onclick=()=>run(async()=>{const r=await post('rab/draft',{draft:currentDraft()});resultLinks($('rabResult'),r);dirty=entries.length>0;updateHandoff();});
 $('saveRab').onclick=()=>run(async()=>{
  const value=currentDraft(),result=await post('rab/save',{draft:value});rabSaved=result;rabSnapshot=JSON.stringify(value);resultLinks($('rabResult'),result);dirty=entries.length>0&&!packageSaved;updateHandoff();
@@ -712,7 +712,7 @@ async function openProject(){
   $('editBox').hidden=initial!=='#edit';
  }else{
   $('savePackageDraft').hidden=false;
-  entries=context.entries.map(({document:doc,...item})=>({...item,url:'/dokumen/'+token+'/'+project+'/'+doc+'/'+encodeURIComponent(item.name)}));
+  entries=context.entries.map(({document:doc,...item})=>({...item,url:'/dokumen/file/'+project+'/'+doc+'/'+encodeURIComponent(item.name)}));
   renderEntries();
   const input=Object.keys(uploadTypes).find(k=>uploadTypes[k]===query.get('bagian'));
   if(input){$(input).parentElement.classList.add('project-target');$(input).scrollIntoView({block:'center'});}

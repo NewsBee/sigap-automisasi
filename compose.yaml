@@ -1,0 +1,65 @@
+name: bii-uji
+services:
+  db:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4","--collation-server=utf8mb4_0900_as_cs","--default-time-zone=+07:00","--innodb-buffer-pool-size=256M","--max-connections=50"]
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_DATABASE: bii_dokumen
+      MYSQL_USER: bii_app
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql_app
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+    secrets: [mysql_app, mysql_root]
+    volumes:
+      - mysql:/var/lib/mysql
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$(cat /run/secrets/mysql_app)" mysql -h 127.0.0.1 -u bii_app -D bii_dokumen -e "SELECT 1" >/dev/null']
+      interval: 5s
+      retries: 24
+      timeout: 5s
+      start_period: 30s
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      BII_ORIGIN: ${BII_ORIGIN:-http://127.0.0.1:8080}
+      BII_DB_PASSWORD_FILE: /run/secrets/mysql_app
+      BII_VAULT_KEY_FILE: /run/secrets/vault
+    depends_on:
+      db:
+        condition: service_healthy
+    secrets: [mysql_app, vault]
+    volumes:
+      - data:/data
+      - ./server-local/config:/config:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [database, default]
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=768m,mode=1777
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,urllib.parse,os;urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8080/healthz',headers={'Host':urllib.parse.urlsplit(os.environ['BII_ORIGIN']).netloc}),timeout=4)"]
+      interval: 15s
+      retries: 5
+      timeout: 6s
+      start_period: 45s
+    stop_grace_period: 120s
+    restart: unless-stopped
+networks:
+  database:
+    internal: true
+volumes:
+  mysql:
+  data:
+secrets:
+  mysql_app:
+    file: ./server-local/secrets/mysql_app
+  mysql_root:
+    file: ./server-local/secrets/mysql_root
+  vault:
+    file: ./server-local/secrets/vault

@@ -604,7 +604,7 @@ if(r.register){
 if(r.revision){$('done').textContent='Revisi tersimpan · '+$('done').textContent;$('check').checked=false;}
 $('note').textContent=r.notice.join(' ');$('folder').textContent='Folder: '+(r.folder_path||'Hasil / '+r.folder);
 if(r.collection_file)$('folder').append(document.createElement('br'),'Salinan PDF gabungan · '+r.collection_file);
-$('links').replaceChildren();for(let f of r.files){let a=document.createElement('a');a.className='link';a.target='_blank';a.textContent=f;a.href='/'+(r.download_prefix||'hasil')+'/'+token+'/'+encodeURIComponent(r.folder)+'/'+encodeURIComponent(f);$('links').append(a)}
+$('links').replaceChildren();for(let f of r.files){let a=document.createElement('a');a.className='link';a.target='_blank';a.textContent=f;a.href='/'+(r.download_prefix||'hasil')+'/file/'+encodeURIComponent(r.folder)+'/'+encodeURIComponent(f);$('links').append(a)}
 if(projectId){
  const link=document.createElement('a');link.className='link';link.href=$('projectBack').href;
  link.textContent='Lihat pekerjaan';$('links').append(link);

@@ -1,8 +1,10 @@
 # SIGAP Automisasi
 
-Aplikasi Windows untuk mengelola SPK Belum DED, RAB, BOQ, berkas pekerjaan, surat penawaran, dan PDF gabungan. Aplikasi memakai Python dan MySQL 8.4 lokal. Admin mengimpor daftar SPK dan mencatat hasil input SIGAP secara manual.
+Aplikasi untuk mengelola SPK Belum DED, RAB, BOQ, berkas pekerjaan, surat penawaran, dan PDF gabungan. Versi desktop Windows dan versi uji Docker memakai FastAPI dan MySQL 8.4. Admin mengimpor daftar SPK dan mencatat hasil input SIGAP secara manual.
 
-## Persiapan
+Untuk instalasi pertama di Ubuntu 24.04, ikuti [panduan VPS dari awal](VPS.md). Lihat juga [panduan Docker, pemeriksaan cetakan dan cadangan](SERVER.md). Database dan berkas uji terpisah dari data desktop.
+
+## Persiapan Windows
 
 1. Pasang Python 3.12 dan MySQL 8.4. Arahkan `BII_MYSQL_HOME` ke direktori yang memuat `bin/mysqld.exe`. Baca [panduan MySQL](MYSQL-LOKAL.md) untuk pengaturan dan pencadangan.
 2. Salin `bii.example.json` menjadi `bii.local.json`. Sesuaikan nama penandatangan dan lokasi hasil gabungan. Untuk integrasi register, isi `sheet_id` dengan ID spreadsheet dan `sheet_gid` dengan angka ID tab. Lihat [pengaturan Google Sheets](SETUP-SHEETS.txt).

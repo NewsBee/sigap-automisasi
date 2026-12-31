@@ -81,4 +81,9 @@ def local_engine(home=None):
 def connect():
     if os.environ.get('BII_DATABASE_URL'):
         return create_engine(os.environ['BII_DATABASE_URL'],pool_pre_ping=True,hide_parameters=True)
+    if os.environ.get('BII_DB_PASSWORD_FILE'):
+        from .settings import secret
+        url=URL.create('mysql+pymysql',username='bii_app',password=secret('BII_DB_PASSWORD_FILE'),
+                       host=os.getenv('BII_DB_HOST','db'),database='bii_dokumen',query={'charset':'utf8mb4'})
+        return create_engine(url,pool_pre_ping=True,pool_recycle=1800,hide_parameters=True)
     return local_engine()

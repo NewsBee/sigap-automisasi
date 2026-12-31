@@ -4,16 +4,24 @@ from pathlib import Path
 from urllib.request import Request,build_opener,HTTPRedirectHandler
 from urllib.parse import urlsplit
 from urllib.error import URLError
-from dokumen import OPTIONS,perusahaan
+from dokumen import perusahaan
+from bii.settings import DATA,OPTIONS,secret
 
 BOOK=OPTIONS.get('sheet_id','')
 GID=int(OPTIONS.get('sheet_gid',0))
 if BOOK and not re.fullmatch(r'[a-zA-Z0-9_-]+',BOOK):
     raise ValueError('Periksa sheet_id di bii.local.json. Gunakan ID tanpa URL.')
 CONFIG=Path(os.getenv('LOCALAPPDATA',str(Path.home()/'.config')))/'BII-Dokumen'/'sheets-v12.dat'
+if os.environ.get('BII_DATA_DIR'):
+    CONFIG=DATA/'secrets'/'sheets.dat'
 
 def _vault(content,save):
-    if os.name!='nt':return content
+    if os.name!='nt' or os.getenv('BII_VAULT_KEY_FILE'):
+        from cryptography.fernet import Fernet
+        if not os.getenv('BII_VAULT_KEY_FILE'):
+            raise ValueError('Siapkan BII_VAULT_KEY_FILE sebelum menyimpan koneksi Sheets.')
+        vault=Fernet(secret('BII_VAULT_KEY_FILE').encode('ascii'))
+        return vault.encrypt(content) if save else vault.decrypt(content)
     class Blob(ctypes.Structure):
         _fields_=[('size',ctypes.c_uint32),('data',ctypes.c_void_p)]
     raw=ctypes.create_string_buffer(content)

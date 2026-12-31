@@ -8,3 +8,6 @@ SQLAlchemy>=2.0.40,<2.1
 alembic>=1.15,<2
 PyMySQL[rsa]>=1.1.1,<2
 argon2-cffi>=23.1,<26
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+cryptography>=43

@@ -4,7 +4,7 @@ if(first){
  $('setup').value=new URLSearchParams(location.hash.slice(1)).get('setup')||'';
  history.replaceState(null,'','/login');
  $('title').textContent='Buat Super Admin';
- $('tip').textContent='Akun pertama mengatur kedua CV. Gunakan kata sandi minimal 12 karakter.'+(!$('setup').value?' Lihat kode penyiapan di terminal BII.':'');
+ $('tip').textContent='Akun pertama mengatur kedua CV. Gunakan kata sandi minimal 12 karakter.'+(!$('setup').value?(window.BII_CONFIG.desktop?' Lihat kode penyiapan di terminal BII.':' Minta kode penyiapan dari pengelola server.'):'');
  $('nameLabel').hidden=$('repeatLabel').hidden=false;
  $('setupLabel').hidden=!!$('setup').value;
  $('name').required=$('repeat').required=true;

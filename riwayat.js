@@ -37,7 +37,7 @@ function warning(text){
 function fileLink(record,file){
  const ext=file.name.split('.').pop().toLowerCase();
  const link=element('a','archive-file');
- link.href='/'+record.prefix+'/'+window.BII_TOKEN+'/'+[...record.folder.split('/'),file.name].map(encodeURIComponent).join('/');
+ link.href='/'+record.prefix+'/file/'+[...record.folder.split('/'),file.name].map(encodeURIComponent).join('/');
  if(ext==='pdf'){link.target='_blank';link.rel='noopener';}
  else link.download=file.name;
  const label=fileTypes[file.kind];
@@ -68,7 +68,7 @@ function row(record,files){
  if(record.batch){
   const archive=element('button','link',record.reason?'Folder pemeriksaan':'Folder SPK');
   archive.onclick=async()=>{
-   try{await request('/arsip/folder',{batch:record.batch});}catch(e){warning(e.message);}
+   try{await ui.openFolder('arsip/folder',{batch:record.batch});}catch(e){warning(e.message);}
   };
   links.append(archive);
  }
@@ -82,7 +82,7 @@ function row(record,files){
  const open=element('button','open-output');open.innerHTML=ui.icon('folder')+'Buka folder';open.title=record.path;
  open.onclick=async()=>{
   open.disabled=true;
-  try{await request('/riwayat/folder',{prefix:record.prefix,folder:record.folder});}
+  try{await ui.openFolder('riwayat/folder',{prefix:record.prefix,folder:record.folder});}
   catch(error){open.title=error.message;path.open=true;status.textContent=error.message+' Salin lokasi folder di bawah ini.';}
   finally{open.disabled=false;}
  };
@@ -145,7 +145,7 @@ $('historyReset').onclick=()=>{
 };
 $('historyMore').onclick=()=>{limit+=pageSize;render();};
 $('openStorage').onclick=async()=>{
- try{await request('/arsip/folder',{});}catch(e){warning(e.message);}
+ try{await ui.openFolder('arsip/folder',{});}catch(e){warning(e.message);}
 };
 $('reloadHistory').onclick=reload;
 $('historySearch').value=new URLSearchParams(location.search).get('spk')||'';

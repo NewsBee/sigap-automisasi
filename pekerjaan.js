@@ -6,7 +6,7 @@ const param=new URLSearchParams(location.search),project=param.get('project');
 const edit='/persiapan?project='+encodeURIComponent(project);
 const date=s=>s.slice(0,10).split('-').reverse().join('/');
 const rupiah=n=>'Rp'+Number(n).toLocaleString('id-ID');
-const fileUrl=doc=>'/dokumen/'+token+'/'+project+'/'+doc.id+'/'+encodeURIComponent(doc.name||doc.kind);
+const fileUrl=doc=>'/dokumen/file/'+project+'/'+doc.id+'/'+encodeURIComponent(doc.name||doc.kind);
 let rows=[],state,busy=false,limit=40,pendingSync=false;
 function el(tag,text,css=''){
  const item=document.createElement(tag);item.textContent=text;item.className=css;return item;
@@ -228,7 +228,7 @@ function upload(cad,design=false){
  dialog.showModal();
 }
 $('readyJob').onclick=()=>upload(false);
-$('openFolder').onclick=()=>run(()=>post('arsip/folder',{project}));
+$('openFolder').onclick=()=>run(()=>ui.openFolder('arsip/folder',{project}));
 async function refresh(){
  if(project){
   state=await post('pekerjaan/detail',{project});

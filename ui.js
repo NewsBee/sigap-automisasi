@@ -101,13 +101,51 @@ const ui=(()=>{
  document.addEventListener('click',e=>{if(by('company')&&!e.target.closest('#company'))by('company').open=false;});
  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
  document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
+ let browser;
+ async function openFolder(route,data={}){
+  const response=await fetch('/'+route,{method:'POST',headers:{'X-BII':window.BII_TOKEN},body:JSON.stringify(data)});
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||'Gagal membaca folder.');
+  if(!result.entries)return;
+  if(!browser){
+   browser=document.createElement('dialog');browser.id='fileBrowser';
+   browser.innerHTML='<div class="dialog-title"><h2>Berkas</h2><button>Tutup</button></div><div class="folder-bar"><button>↑ Naik</button><b></b></div><input type="search" placeholder="Cari dalam folder ini" aria-label="Cari dalam folder"><p class="hint" role="status"></p><div class="folder-list"></div>';
+   document.body.append(browser);browser.querySelector('button').onclick=()=>browser.close();
+  }
+  const parent=browser.querySelector('.folder-bar button'),query=browser.querySelector('input');
+  const status=browser.querySelector('p'),list=browser.querySelector('.folder-list');
+  async function visit(path){
+   browser.inert=true;
+   try{await openFolder('berkas/folder',{area:result.area,path});}
+   catch(e){status.textContent=e.message;}finally{browser.inert=false;}
+  }
+  parent.hidden=result.parent===null;parent.onclick=()=>visit(result.parent);
+  browser.querySelector('b').textContent=({arsip:'Arsip SPK',hasil:'Hasil','siap-print':'Gabungan'})[result.area]+(result.path?' / '+result.path:'');
+  function show(){
+   const matches=result.entries.filter(e=>e.name.toLowerCase().includes(query.value.trim().toLowerCase()));
+   status.textContent=matches.length+' entri';list.replaceChildren();
+   for(const entry of matches){
+    const row=document.createElement('div'),name=document.createElement(entry.url?'a':'button');
+    name.textContent=entry.name;row.append(name);
+    if(entry.url){
+     name.href=entry.url;name.target='_blank';name.rel='noopener';
+     const save=document.createElement('a');save.href=entry.url;save.download=entry.name;
+     save.textContent='Unduh · '+Math.ceil(entry.size/1024).toLocaleString('id-ID')+' KB';row.append(save);
+    }else{
+     name.onclick=()=>visit(entry.path);name.insertAdjacentHTML('afterbegin',icon('folder'));
+    }
+    list.append(row);
+   }
+  }
+  query.value='';query.oninput=show;show();list.scrollTop=0;
+  if(!browser.open)browser.showModal();
+ }
  document.querySelectorAll('[data-collection]').forEach(button=>button.onclick=async()=>{
   const status=by('collectionStatus');
   try{
-   const response=await fetch('/gabungan/folder',{method:'POST',headers:{'X-BII':window.BII_TOKEN},body:'{}'});
-   if(!response.ok)throw Error((await response.json()).error);
+   await openFolder('gabungan/folder');
    status.textContent='';
-  }catch(error){status.textContent='Buka Hasil / PDF Gabungan secara manual. '+error.message;}
+  }catch(error){status.textContent=error.message;}
  });
  if(prep||archive){by('openRegister').target='_blank';by('openRegister').rel='noopener';}
  else{
@@ -166,7 +204,7 @@ const ui=(()=>{
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reload();});
   }
  }
- if(archive)return {mode,icon,onSpkChange};
+ if(archive)return {mode,icon,onSpkChange,openFolder};
  function artwork(i){
   const [c,pale]=[['#4280ed','#dfedff'],['#ed8953','#ffeadb'],['#11a98a','#d4f6ee']][i];
   const drawings=[
@@ -231,5 +269,5 @@ const ui=(()=>{
    dlg.showModal();
   });
  }
- return {mode,files,icon,confirmReview};
+ return {mode,files,icon,confirmReview,openFolder};
 })();

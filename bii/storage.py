@@ -274,7 +274,7 @@ class Storage:
         scan['warnings'].extend(self.warnings)
         return dict(scan,storage=True)
 
-    def open(self,d):
+    def folder(self,d):
         with self.engine.connect() as con:
             if 'batch' in d:
                 rel=con.execute(text('''SELECT COALESCE(p.path,b.folder_rel) FROM batches b
@@ -283,5 +283,4 @@ class Storage:
                 rel=con.execute(text('SELECT path FROM projects WHERE spk_id=:id'),dict(id=int(d['project']))).scalar()
             else:rel='.'
         if not rel or not self.safe(rel).is_dir():raise ValueError('Folder arsip tidak ditemukan.')
-        os.startfile(str(self.safe(rel)))
-        return dict(ok=True)
+        return self.safe(rel)

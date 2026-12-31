@@ -68,7 +68,7 @@ const spkBii=(()=>{
      info.append(project);
      const open=element('button','Folder SPK');
      open.onclick=async()=>{
-      try{await post('/arsip/folder',{project:row.internal_id});}
+      try{await ui.openFolder('arsip/folder',{project:row.internal_id});}
       catch(e){by('spkNotice').hidden=false;by('spkNotice').textContent=e.message;}
      };
      actions.append(open);

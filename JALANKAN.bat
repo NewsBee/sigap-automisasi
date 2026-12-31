@@ -13,7 +13,7 @@ if errorlevel 1 goto needpython
 :ready
 ".venv\Scripts\python.exe" -c "import sys; assert sys.version_info >= (3,10)" >nul 2>&1
 if errorlevel 1 goto needpython
-".venv\Scripts\python.exe" -c "import openpyxl, lxml, reportlab, pypdf, defusedxml, PIL, sqlalchemy, pymysql, alembic, cryptography, argon2" >nul 2>&1
+".venv\Scripts\python.exe" -c "import openpyxl, lxml, reportlab, pypdf, defusedxml, PIL, sqlalchemy, pymysql, alembic, cryptography, argon2, fastapi, uvicorn" >nul 2>&1
 if not errorlevel 1 goto run
 echo Persiapan awal memerlukan internet. Memasang paket Python...
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt

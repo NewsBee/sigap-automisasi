@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import secrets
 from tempfile import TemporaryDirectory
-from threading import Thread
+from uji_http import running
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import build_opener, HTTPCookieProcessor, ProxyHandler
@@ -103,10 +103,5 @@ if __name__=='__main__':
         with patch.multiple(app,ROOT=root/'hasil',JOIN_ROOT=root/'gabung',STORAGE=root/'arsip',SPK_BII=seed,
                             DB=None,STORE=None,AUTH=None),patch.multiple(app.master_harga,DATABASE=None,FILE=root/'harga.json'):
             app.start_database(engine)
-            with app.ThreadingHTTPServer(('127.0.0.1',0),app.Handler) as server:
-                thread=Thread(target=server.serve_forever)
-                thread.start()
-                try:exercise('http://127.0.0.1:'+str(server.server_port))
-                finally:
-                    server.shutdown()
-                    thread.join()
+            with running(app) as origin:
+                exercise(origin)

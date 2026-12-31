@@ -7,11 +7,15 @@ import os
 from decimal import Decimal, ROUND_HALF_UP
 from dokumen import perusahaan, angka, idr
 reg,bold='Helvetica','Helvetica-Bold'
-fonts=Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts'
-if (fonts/'ARIALN.TTF').exists() and (fonts/'ARIALNB.TTF').exists():
-    registerFont(TTFont('AN',str(fonts/'ARIALN.TTF')))
-    registerFont(TTFont('ANB',str(fonts/'ARIALNB.TTF')))
-    reg,bold='AN','ANB'
+fonts=Path(os.environ.get('BII_FONT_DIR',Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts'))
+for root,regular,strong in [(fonts,'ARIALN.TTF','ARIALNB.TTF'),
+        (Path('/usr/share/fonts/truetype/liberation'),'LiberationSansNarrow-Regular.ttf','LiberationSansNarrow-Bold.ttf'),
+        (Path('/usr/share/fonts/truetype/liberation2'),'LiberationSans-Regular.ttf','LiberationSans-Bold.ttf')]:
+    if (root/regular).is_file() and (root/strong).is_file():
+        registerFont(TTFont('AN',str(root/regular)))
+        registerFont(TTFont('ANB',str(root/strong)))
+        reg,bold='AN','ANB'
+        break
 
 def print_rows(data):
     """Explain accumulated cent rounding only when all source amounts reconcile."""

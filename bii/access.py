@@ -179,6 +179,16 @@ class Sessions:
     def empty(self):
         with self.engine.connect() as con:return not con.execute(text('SELECT id FROM users LIMIT 1')).first()
 
+    @staticmethod
+    def expired(item, now):
+        return now-item['last']>3600 or now-item['start']>43200
+
+    def active_tokens(self):
+        with guard:
+            now=time.monotonic()
+            self.sessions={k:v for k,v in self.sessions.items() if not self.expired(v,now)}
+            return {v['token'] for v in self.sessions.values()}
+
     def resolve(self,header,*,touch=True):
         cookies=SimpleCookie()
         try:cookies.load(header or '')
@@ -188,7 +198,7 @@ class Sessions:
         with guard:
             item=self.sessions.get(key)
             now=time.monotonic()
-            if not item or now-item['last']>3600 or now-item['start']>43200:
+            if not item or self.expired(item,now):
                 self.sessions.pop(key,None)
                 return None
             with self.engine.connect() as con:user=account(con,item['uid'])

@@ -7,9 +7,7 @@ from lxml import etree as X
 from openpyxl import load_workbook
 from pypdf import PdfReader, PdfWriter
 from contoh import demo
-BASE=Path(__file__).resolve().parent
-LOCAL=Path(__file__).with_name('bii.local.json')
-OPTIONS=json.loads(LOCAL.read_text(encoding='utf-8-sig')) if LOCAL.is_file() else {}
+from bii.settings import BASE, OPTIONS, PRIVATE
 BULAN='- Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split()
 COMPANIES={
     'BII':{
@@ -277,7 +275,9 @@ def isi_surat(data,n,out):
     vals=dict(Nama_Pekerjaan=data['nama'],Lokasi=data['lokasi'],No_SPK=data['spk'],Tanggal_SPK=tanggal(data['tgl']),Tanggal_Undangan=tanggal(data['undangan']),No_Surat_Penawaran=data['nomor'],Harga_Penawaran=f'{n:,}'.replace(',','.'),Terbilang_Penawaran=terbilang(n))
     if not all(clean(v) for v in vals.values()):raise ValueError('Lengkapi data surat.')
     used=set()
-    with ZipFile(BASE/info['template']) as src,ZipFile(out,'w',ZIP_DEFLATED) as dst:
+    template=PRIVATE/info['template']
+    if not template.is_file():raise ValueError('Templat surat belum tersedia. Periksa '+template.name)
+    with ZipFile(template) as src,ZipFile(out,'w',ZIP_DEFLATED) as dst:
         for f in src.namelist():
             raw=src.read(f)
             if f=='word/document.xml':
@@ -289,9 +289,9 @@ def isi_surat(data,n,out):
             dst.writestr(f,raw)
     if used!=set(vals):raise ValueError(f"Periksa penanda template {info['template']}.")
 
-def ekspor(path):
+def ekspor(path, *, libreoffice=False):
     path=Path(path).resolve();out=path.with_suffix('.pdf')
-    if os.name=='nt':
+    if os.name=='nt' and not libreoffice:
         cmd="""$ErrorActionPreference='Stop'
 $w=$null
 $d=$null
@@ -312,6 +312,8 @@ try {
     lo=shutil.which('soffice') or next((str(p) for p in [Path(os.environ.get(key,''))/'LibreOffice/program/soffice.exe' for key in ('ProgramFiles','ProgramFiles(x86)')] if p.is_file()),None)
     if not lo:raise ValueError('Word tidak dapat mengekspor PDF. Buka DOCX di Microsoft Word atau instal LibreOffice, lalu gunakan Gabung 3 PDF.')
     with tempfile.TemporaryDirectory() as profile:
-        subprocess.run([lo,'-env:UserInstallation='+Path(profile).as_uri(),'--headless','--convert-to','pdf','--outdir',str(path.parent),str(path)],capture_output=True,timeout=100,check=True)
+        subprocess.run([lo,'-env:UserInstallation='+Path(profile).resolve().as_uri(),'--headless','--convert-to','pdf','--outdir',str(path.parent),str(path)],capture_output=True,timeout=100,check=True)
+        if not out.is_file() or not out.stat().st_size:
+            raise ValueError('LibreOffice tidak menghasilkan PDF. Periksa templat surat dan font.')
     if not out.is_file():raise ValueError('Gagal mengekspor surat. Coba simpan DOCX sebagai PDF.')
     return out

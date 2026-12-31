@@ -14,7 +14,8 @@ from openpyxl.formula import Tokenizer
 from openpyxl.utils.cell import range_boundaries, get_column_letter
 from dokumen import BASE, angka, baca_baris, clean, idr
 
-CATALOG=BASE/'harga_rab_oktober.json'
+from bii.settings import PRIVATE
+CATALOG=PRIVATE/'harga_rab_oktober.json'
 
 def norm(value):
     return re.sub(r'\s+',' ',clean(value).casefold()).strip()

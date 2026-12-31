@@ -566,3 +566,12 @@ footer{display:block;margin:14px 0}
  .group tr:last-child{border:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+#fileBrowser{width:min(94vw,740px);overflow-wrap:anywhere}
+#fileBrowser .folder-bar,#fileBrowser .folder-list>div{display:flex;align-items:center;gap:12px;padding:12px 0}
+#fileBrowser .folder-list{max-height:50vh;overflow:auto}
+#fileBrowser .folder-list>div{justify-content:space-between;border-top:1px solid var(--line)}
+#fileBrowser .folder-list a+a{font-size:.8rem;white-space:nowrap}
+#fileBrowser .folder-list button{border:none;text-align:left;white-space:normal;justify-content:flex-start}
+#fileBrowser .folder-list svg{width:18px;flex:none}
+@media(max-width:540px){#fileBrowser .folder-list>div{align-items:flex-start;flex-direction:column}}

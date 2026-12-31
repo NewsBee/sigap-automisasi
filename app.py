@@ -1,5 +1,4 @@
-import csv,json,sys,secrets,threading,webbrowser,traceback,os,re,shutil
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+import csv,json,sys,secrets,threading,traceback,os,re,shutil
 import sinkron
 import koreksi
 import persiapan
@@ -7,13 +6,12 @@ import master_harga
 import riwayat
 import revisi
 from bii import projects,access,validation
+from bii.settings import DATA, PRIVATE, join_root
 from sqlalchemy import text
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
-from html import escape
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote, urlsplit
 from dokumen import BASE,baca_excel,baca_pdf,baca_baris,demo,isi_surat,ekspor,clean,periksa_nomor,build_autoinput,attach_file,AUTOINPUT_NAME,perusahaan
 from cetak import cetak
 from dokumen import cv_dokumen
@@ -21,9 +19,9 @@ from gabung import gabung
 from pypdf import PdfReader
 
 TOKEN=secrets.token_hex(20)
-ROOT=BASE/'Hasil'
-JOIN_ROOT=(BASE/sinkron.OPTIONS.get('join_root','Gabungan')).resolve()
-SPK_BII=BASE/'spk_bii.csv'
+ROOT=DATA/'Hasil'
+JOIN_ROOT=join_root()
+SPK_BII=PRIVATE/'spk_bii.csv'
 WORK=TemporaryDirectory(prefix='BII-')
 TMP=Path(WORK.name)
 REVIEWS={}
@@ -32,7 +30,7 @@ REVIEW_LOCK=threading.Lock()
 DB=None
 AUTH=None
 STORE=None
-STORAGE=BASE/'storage'
+STORAGE=DATA/'storage'
 IMPORTS={}
 
 def start_database(engine=None):
@@ -581,178 +579,57 @@ def dashboard(user):
     return dict(rows=rows,issues=issues,recent=recent[:30])
 
 
-class Handler(BaseHTTPRequestHandler):
-    def log_message(self,*a):pass
-    def answer(self,obj,code=200,kind='application/json'):
-        b=obj if isinstance(obj,bytes) else json.dumps(obj,ensure_ascii=False).encode()
-        self.send_response(code);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(b)))
-        self.send_header('Cache-Control','no-store')
-        if getattr(self,'new_cookie',None) is not None:
-            self.send_header('Set-Cookie',AUTH.cookie+'='+self.new_cookie+'; Path=/; HttpOnly; SameSite=Strict'+('' if self.new_cookie else '; Max-Age=0'))
-        self.send_header('X-Frame-Options','SAMEORIGIN' if kind=='application/pdf' else 'DENY')
-        self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer')
-        try:
-            self.end_headers()
-            self.wfile.write(b)
-        except (BrokenPipeError,ConnectionAbortedError,ConnectionResetError):
-            self.close_connection=True
-    def valid(self):return self.headers.get('Host')=='127.0.0.1:'+str(self.server.server_port)
-    def session(self):
-        return AUTH.resolve(self.headers.get('Cookie'),touch=self.headers.get('X-BII-Poll')!='1') if AUTH else None
-    def page(self,name,token,user=None):
-        html=(BASE/name).read_text(encoding='utf-8').replace('__TOKEN__',token)
-        if name=='index.html':
-            register=f'https://docs.google.com/spreadsheets/d/{sinkron.BOOK}/edit#gid={sinkron.GID}' if sinkron.BOOK else '#setup'
-            html=html.replace('__REGISTER_URL__',register).replace('__JOIN_ROOT__',escape(str(JOIN_ROOT)))
-        config=dict(user=user,setup=bool(AUTH and AUTH.setup))
-        if name=='index.html':
-            config['directors']={cv:perusahaan(cv)['direktur'] for cv in ('BII','AA')}
-        config_js='<script>window.BII_CONFIG='+json.dumps(config,ensure_ascii=True).replace('<','\\u003c')+'</script>'
-        html=html.replace('<body',config_js+'<body',1)
-        return self.answer(html.encode(),kind='text/html; charset=utf-8')
-    def do_GET(self):
-        if not self.valid():return self.answer({},403)
-        route=urlsplit(self.path).path
-        pages={'/':'index.html','/persiapan':'persiapan.html','/riwayat':'riwayat.html','/spk':'spk.html','/pekerjaan':'pekerjaan.html','/dashboard':'dashboard.html','/akun':'akun.html'}
-        if route in ('/persiapan.js','/ui.js','/ui.css','/riwayat.js','/spk.js','/pekerjaan.js','/dashboard.js','/akun.js','/login.js'):
-            return self.answer((BASE/route[1:]).read_bytes(),kind='text/javascript; charset=utf-8' if route.endswith('.js') else 'text/css; charset=utf-8')
-        session=self.session()
-        if not session:
-            if route in pages or route=='/login':return self.page('login.html',TOKEN)
-            return self.answer(dict(error='Silakan masuk kembali.'),401)
-        user=session['user'];token=session['token']
-        if route=='/login':route='/dashboard'
-        if route in pages:
-            if user['role'] in ('viewer','designer') and (route in ('/','/persiapan') or route in ('/spk','/riwayat') and user['role']=='designer'):
-                route='/dashboard'
-            return self.page(pages[route],token,user)
-        match=re.fullmatch('/dokumen/'+token+r'/(\d+)/(\d+)/[^/]+',route)
-        if match and STORE:
-            try:
-                with DB.connect() as con:
-                    access.project(con,user,match[1])
-                    if user['role']=='designer':
-                        access.require(con.execute(text("SELECT kind FROM documents WHERE id=:id"),dict(id=int(match[2]))).scalar() in ('cad','desain'))
-                path=projects.document(STORE,match[1],match[2])
-                mime={'.pdf':'application/pdf','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png'}
-                return self.answer(path.read_bytes(),kind=mime.get(path.suffix.lower(),'application/octet-stream'))
-            except (OSError,ValueError):return self.answer(dict(error='Dokumen tidak ditemukan atau berubah.'),404)
-        for prefix,root in output_roots().items():
-            if self.path.startswith('/'+prefix+'/'+token+'/'):
-                p=(root/unquote(self.path.split('/',3)[3])).resolve()
-                if user['role']!='super':
-                    if not p.parent.is_relative_to(root.resolve()):return self.answer({},404)
-                    rel=p.parent.relative_to(root.resolve()).as_posix()
-                    with DB.connect() as con:
-                        if not access.folder_allowed(con,user,prefix,rel):return self.answer({},404)
-                        allowed=con.execute(text('''SELECT d.sha256 FROM batches b JOIN documents d ON b.id=d.batch_id
-                          WHERE b.source_key=:sk AND d.source_name=:name'''),dict(sk=access.source_key(prefix,rel),name=p.name)).scalars().all()
-                        if not allowed or not p.is_file() or projects.digest(p) not in allowed:return self.answer({},404)
-                kinds={'.pdf':'application/pdf','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.json':'application/json; charset=utf-8'}
-                kinds.update({'.dwg':'application/octet-stream','.dxf':'application/octet-stream'})
-                if p.is_relative_to(root.resolve()) and p.is_file() and p.suffix.lower() in kinds:
-                    return self.answer(p.read_bytes(),kind=kinds[p.suffix.lower()])
-        self.answer({},404)
-    def do_POST(self):
-        if not self.valid():return self.answer({},403)
-        if self.headers.get('Origin') not in (None,'http://'+self.headers['Host']):return self.answer({},403)
-        login=self.path=='/login'
-        session=self.session()
-        if not session and not login:return self.answer(dict(error='Sesi berakhir. Silakan masuk kembali.'),401)
-        if self.headers.get('X-BII')!=(TOKEN if login else session['token']):return self.answer(dict(error='Sesi berubah. Muat ulang halaman.'),403)
-        user=session['user'] if session else None
-        try:
-            size=int(self.headers['Content-Length'])
-            if not 0<=size<=(8192 if login else 150*1024**2):raise ValueError('Ukuran data tidak valid.')
-            payload=self.rfile.read(size)
-            if login:
-                if not AUTH:raise ValueError('Database belum siap.')
-                self.new_cookie=AUTH.login(json.loads(payload))
-                if session:AUTH.logout(session)
-                return self.answer(dict(ok=True))
-            access.current.set(user)
-            access.namespace.set(session['token'])
-            if self.path.startswith('/upload/'):
-                access.authorize(DB,user,self.path,{})
-                name=secrets.token_hex(16)+'.'+self.path.split('/')[-1]
-                p=cad_source(name) if self.path in ('/upload/dwg','/upload/dxf') else source(name)
-                p.write_bytes(payload)
-                return self.answer(dict(id=name,tabs=baca_excel(p) if p.suffix in ('.xlsx','.xlsm') else []))
-            d=json.loads(payload)
-            if not isinstance(d,dict):raise ValueError('Format data tidak sesuai.')
-            access.authorize(DB,user,self.path,d)
-            if self.path=='/logout':
-                AUTH.logout(session);self.new_cookie=''
-                return self.answer(dict(ok=True))
-            if self.path.startswith('/akun/'):return self.answer(access.manage(DB,self.path,user,d))
-            if self.path=='/dashboard':return self.answer(dashboard(user))
-            if self.path in ('/rab/save','/make') and 'project' not in d:
-                preview=check_changes(self.path,d)
-                if preview:return self.answer(preview)
-            if self.path.startswith('/pekerjaan/') or ('project' in d and self.path in (
-                    '/rab/save','/rab/draft','/paket/save','/paket/draft','/paket/ready','/make')):
-                return self.answer(project_request(self.path,d))
-            if self.path=='/spk/bii':return self.answer(spk_bii())
-            if self.path in ('/spk/list','/spk/preview','/spk/import'):
-                return self.answer(manage_spk(self.path,d))
-            if self.path=='/gabungan/folder':
-                os.startfile(str(collection_folder()))
-                return self.answer(dict(ok=True))
-            if self.path=='/riwayat':
-                history=STORE.history()
-                if user['role']!='super':
-                    with DB.connect() as con:
-                        ids=set(con.execute(text('SELECT id FROM batches WHERE cv IN :cv'),dict(cv=tuple(user['cvs']))).scalars())
-                    history.update(records=[r for r in history['records'] if r.get('batch') in ids],warnings=[],storage=True)
-                return self.answer(history)
-            if self.path=='/arsip/folder' and STORE:return self.answer(STORE.open(d))
-            if self.path=='/revisi/buka':return self.answer(open_revision(d))
-            if self.path=='/riwayat/folder':return self.answer(riwayat.open_folder(output_roots(),d))
-            if self.path=='/status':return self.answer({'configured':sinkron.CONFIG.is_file()})
-            if self.path=='/check':return self.answer(sinkron.request('check'))
-            if self.path=='/save':return self.answer(sinkron.simpan(d['url'],d['key']))
-            if self.path=='/script':
-                if not sinkron.BOOK:raise ValueError('Isi sheet_id dan sheet_gid di bii.local.json lalu jalankan ulang aplikasi.')
-                script=(BASE/'NomorSurat.gs').read_text(encoding='utf-8')
-                script=script.replace('__BOOK_BII__',sinkron.BOOK).replace('const TAB_BII=0;',f'const TAB_BII={sinkron.GID};')
-                return self.answer({'script':script})
-            if self.path=='/read':return self.answer(read(d))
-            if self.path=='/review':return self.answer(review(d))
-            if self.path=='/make':return self.answer(archive(make(d),d))
-            if self.path=='/rab/template':
-                if source(d['file']).suffix not in ('.xlsx','.xlsm'):raise ValueError('Pilih template Excel.')
-                result=persiapan.template(source(d['file']),d['tab'])
-                for group in result['groups']:
-                    for item in group['items']:item['source']='Excel / '+d['tab']+' / '+item['source'].split(' / ')[-1]
-                return self.answer(result)
-            if self.path=='/rab/catalog':return self.answer(master_harga.catalog())
-            if self.path=='/rab/master':return self.answer(master_harga.save(d))
-            if self.path=='/rab/new':return self.answer(master_harga.new_rab())
-            if self.path=='/rab/measure':return self.answer(persiapan.measure(d.get('unit'),d.get('points')))
-            if self.path=='/rab/calculate':return self.answer(persiapan.calculate(d['draft']))
-            if self.path=='/rab/save':return self.answer(archive(save_rab(d),d))
-            if self.path=='/rab/draft':return self.answer(archive(save_rab(d,True),d))
-            if self.path=='/paket/preview':return self.answer(preview_documentation(d),kind='application/pdf')
-            if self.path=='/paket/save':return self.answer(archive(save_package(d),d))
-            self.answer({},404)
-        except PermissionError:
-            self.answer(dict(error='Akses ditolak untuk akun ini.'),403)
-        except Exception as err:
-            if not isinstance(err,(ValueError,ConnectionError)) and not login:traceback.print_exc()
-            detail=str(err) if isinstance(err,(ValueError,ConnectionError)) else 'Proses gagal. Periksa berkas dan koneksi lokal.'
-            self.answer(dict(error=detail or 'Periksa berkas dan data.'),400)
-        finally:
-            access.current.set(None);access.namespace.set('')
+
+def execute(route,d,user):
+    """Operasi sinkron yang dipakai bersama oleh versi desktop dan server."""
+    if route.startswith('/akun/'):return access.manage(DB,route,user,d)
+    if route=='/dashboard':return dashboard(user)
+    if route in ('/rab/save','/make') and 'project' not in d:
+        preview=check_changes(route,d)
+        if preview:return preview
+    if route.startswith('/pekerjaan/') or ('project' in d and route in (
+            '/rab/save','/rab/draft','/paket/save','/paket/draft','/paket/ready','/make')):
+        return project_request(route,d)
+    if route=='/spk/bii':return spk_bii()
+    if route in ('/spk/list','/spk/preview','/spk/import'):
+        return manage_spk(route,d)
+    if route=='/riwayat':
+        history=STORE.history()
+        if user['role']!='super':
+            with DB.connect() as con:
+                ids=set(con.execute(text('SELECT id FROM batches WHERE cv IN :cv'),dict(cv=tuple(user['cvs']))).scalars())
+            history.update(records=[r for r in history['records'] if r.get('batch') in ids],warnings=[],storage=True)
+        return history
+    if route=='/revisi/buka':return open_revision(d)
+    if route=='/status':return {'configured':sinkron.CONFIG.is_file()}
+    if route=='/check':return sinkron.request('check')
+    if route=='/save':return sinkron.simpan(d['url'],d['key'])
+    if route=='/script':
+        if not sinkron.BOOK:raise ValueError('Isi sheet_id dan sheet_gid di bii.local.json lalu jalankan ulang aplikasi.')
+        script=(BASE/'NomorSurat.gs').read_text(encoding='utf-8')
+        script=script.replace('__BOOK_BII__',sinkron.BOOK).replace('const TAB_BII=0;',f'const TAB_BII={sinkron.GID};')
+        return {'script':script}
+    if route=='/read':return read(d)
+    if route=='/review':return review(d)
+    if route=='/make':return archive(make(d),d)
+    if route=='/rab/template':
+        if source(d['file']).suffix not in ('.xlsx','.xlsm'):raise ValueError('Pilih template Excel.')
+        result=persiapan.template(source(d['file']),d['tab'])
+        for group in result['groups']:
+            for item in group['items']:item['source']='Excel / '+d['tab']+' / '+item['source'].split(' / ')[-1]
+        return result
+    if route=='/rab/catalog':return master_harga.catalog()
+    if route=='/rab/master':return master_harga.save(d)
+    if route=='/rab/new':return master_harga.new_rab()
+    if route=='/rab/measure':return persiapan.measure(d.get('unit'),d.get('points'))
+    if route=='/rab/calculate':return persiapan.calculate(d['draft'])
+    if route=='/rab/save':return archive(save_rab(d),d)
+    if route=='/rab/draft':return archive(save_rab(d,True),d)
+    if route=='/paket/preview':return preview_documentation(d)
+    if route=='/paket/save':return archive(save_package(d),d)
+    raise ValueError('Operasi tidak dikenal.')
+
+
 if __name__=='__main__':
-    print('Menyiapkan MySQL BII…',flush=True)
-    start_database()
-    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
-    url='http://127.0.0.1:'+str(server.server_port)+'/dashboard'
-    print('Buka '+url+'  |  Tutup jendela terminal setelah selesai.',flush=True)
-    if AUTH.setup:
-        print('Kode penyiapan Super Admin (jangan dibagikan) '+AUTH.setup,flush=True)
-        url+='#setup='+AUTH.setup
-    if '--test' not in sys.argv:threading.Timer(.6,webbrowser.open,args=[url]).start()
-    try:server.serve_forever()
-    except KeyboardInterrupt:pass
-    finally:server.server_close();WORK.cleanup()
+    from bii.web import desktop
+    desktop(sys.modules[__name__],open_browser='--test' not in sys.argv)

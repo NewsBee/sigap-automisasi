@@ -39,3 +39,6 @@ __pycache__/
 /DRAF-*.md
 /ANALISIS-*.md
 /install.cmd
+/server-local/
+/.setup
+/cadangan-server/
