@@ -69,6 +69,12 @@ const ui=(()=>{
   <div class="local"></div>
  </aside>
  <dialog id="helpDialog"><div class="dialog-title"><h2>Panduan singkat</h2><button class="icon-button" data-close aria-label="Tutup">${icon('close')}</button></div><ol id="helpText"></ol></dialog>`);
+ const currentProject=new URLSearchParams(location.search).get('project');
+ if(currentProject&&/^[0-9]+$/.test(currentProject)){
+  by('tabRab').href='/persiapan?project='+currentProject+'#rab';
+  by('tabPaket').href='/persiapan?project='+currentProject+'#paket';
+  by('tabSurat').href='/?project='+currentProject+'#excel';
+ }
  document.querySelector('.brand').href='/dashboard';
  const local=document.querySelector('#side .local');
  local.replaceChildren();
@@ -170,7 +176,7 @@ const ui=(()=>{
   history:['Hasil di folder Hasil dan Penawaran Awal Abhinaya dikelompokkan per proses. Folder sementara tidak ditampilkan.','Cari nama berkas, pekerjaan, lokasi, atau nomor SPK jika tersedia. Filter Gabung PDF juga mencakup gabungan yang dibuat lewat Surat penawaran.','Klik nama PDF untuk membukanya atau nama berkas lain untuk mengunduh. Klik Buka folder untuk melihat semua berkas di komputer. Gunakan Muat ulang setelah memindahkan atau membuat berkas.'],
   gabung:['Pilih atau seret satu PDF ke setiap kotak sesuai judulnya. Urutan berkas tetap sama meskipun dipilih secara acak.','Isi lokasi pekerjaan untuk memberi nama PDF gabungan.','Klik Gabungkan PDF. Folder baru memuat tiga berkas sumber dan satu hasil gabungan.'],
   excel:['Pilih sumber RAB Excel atau BOQ PDF. Tambahkan PDF pekerjaan jika ingin sekaligus membuat gabungan.','Periksa rincian biaya, lokasi, CV, serta nomor dan tanggal SPK.','Untuk surat baru, atur koneksi Google Sheets di Register surat. Cetak ulang menggunakan nomor lama.'],
-  paket:['Masukkan desain, foto lapangan, dan bukti barang. Ekspor gambar AutoCAD ke PDF dahulu.','Untuk foto dokumentasi, pilih atau ketik judul tebal lalu tambahkan subjudul bila perlu. Atur ukuran untuk semua foto atau buka Ukuran khusus pada satu foto.','Klik Pratinjau dokumentasi untuk memeriksa bingkai dan teks sebelum membuat Pekerjaan.pdf.'],
+  paket:['Pilih desain, foto atau bon sesuai kebutuhan. Setiap bagian bersifat opsional. Ekspor gambar AutoCAD ke PDF dahulu.','Untuk foto dokumentasi, pilih atau ketik judul tebal lalu tambahkan subjudul bila perlu. Atur ukuran untuk semua foto atau buka Ukuran khusus pada satu foto.','Klik Pratinjau dokumentasi untuk memeriksa bingkai dan teks sebelum membuat Pekerjaan.pdf.'],
   master:['Cari item dengan nama, diameter, atau material. Gunakan filter kelompok untuk membedakan pengadaan dan pemasangan.','Gunakan Ubah harga atau Item baru. Harga lama pada draf tidak ikut berubah.','Di Editor RAB, klik Tambah baris lalu ketik uraian. Pilih saran untuk mengisi satuan dan harga. Untuk item baru, pilih Tambah ke Master Harga di bawah uraian.']
  };
  function mode(name){
@@ -269,5 +275,12 @@ const ui=(()=>{
    dlg.showModal();
   });
  }
- return {mode,files,icon,confirmReview,openFolder};
+ function workbookHeaders(file,cv){
+  if(!(file instanceof File)||!/[.](xlsx|xlsm)$/i.test(file.name))return {};
+  return {'X-BII-CV':cv,'X-BII-Workbook':encodeURIComponent(file.name)};
+ }
+ function rememberWorkbook(file,cv,saved){
+  if(file instanceof File&&saved.tabs?.length)window.BII_CONFIG.workbooks[cv]={...saved,name:file.name};
+ }
+ return {mode,files,icon,confirmReview,openFolder,workbookHeaders,rememberWorkbook};
 })();

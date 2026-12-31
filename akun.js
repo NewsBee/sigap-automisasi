@@ -2,7 +2,7 @@
 ui.mode('akun');
 const $=id=>document.getElementById(id),me=window.BII_CONFIG.user;
 const names={super:'Super Admin',admin:'Admin',viewer:'Viewer',designer:'Designer'};
-const roles={super:'Akses seluruh CV, akun, register dan Master Harga.',admin:'Mengelola SPK, RAB, dokumen dan persetujuan dalam CV yang dipilih.',viewer:'Hanya melihat pekerjaan dan dokumen dalam CV yang dipilih.',designer:'Melihat dan mengunggah desain hanya untuk SPK yang ditugaskan.'};
+const roles={super:'Akses seluruh CV, akun, register dan Master Harga.',admin:'Mengelola SPK, RAB, dokumen dan catatan input dalam CV yang dipilih.',viewer:'Hanya melihat pekerjaan dan dokumen dalam CV yang dipilih.',designer:'Melihat dan mengunggah desain hanya untuk SPK yang ditugaskan.'};
 let options=[],editing=null,own=false;
 function tag(kind,text){const e=document.createElement(kind);e.textContent=text;return e;}
 async function post(path,data={}){

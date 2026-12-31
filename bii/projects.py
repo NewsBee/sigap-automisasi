@@ -62,13 +62,11 @@ def summary(row,batches):
     recorded=bool(complete and merged.get('recorded'))
     followup=not recorded and any(b['recorded'] for b in batches)
     if recorded:step='selesai'
-    elif approved:step='siap'
-    elif complete:step='lihat'
-    elif pending and not unfinished:step='rab'
+    elif complete:step='siap'
     elif not active and not job and not package and merged:step='arsip'
-    elif not job:step='paket'
     elif not ready:step='rab'
     elif not signed:step='surat'
+    elif not job:step='paket'
     else:step='gabung'
     stamp=hashlib.sha256(encode([row,[(b['id'],b['reason'],b['active'],b.get('event'),b.get('approval_id')) for b in batches]]).encode()).hexdigest()
     return dict(row=row,batches=batches,active=active,edit=edit,package=package,job=job,letter=letter,
@@ -147,9 +145,11 @@ def record_input(store,state,d):
     if not state['complete'] or d.get('batch')!=batch['id'] or type(value) is not bool or value==state['recorded']:
         raise ValueError('Periksa kembali versi gabungan dan status pencatatan.')
     if value:
-        if not state['approved']:raise ValueError('Periksa dan setujui versi PDF gabungan ini terlebih dahulu.')
-        for source,kind in [(batch,'merged'),(state['job'],'job'),(state['active'],'boq'),(state['active'],'letter')]:
-            verified(store,file_of(source,kind))
+        from .validation import review
+        if not state['approved'] and d.get('checked') is not True:
+            raise ValueError('Konfirmasi bahwa versi ini sudah diinput di SIGAP.')
+        report=review(store,state)
+        if report['errors']:raise ValueError(' '.join(report['errors'][:4]))
     with store.engine.begin() as con:
         con.execute(text('SELECT id FROM projects WHERE id=:pid FOR UPDATE'),dict(pid=state['row']['pid']))
         check(load(store,state['row']['id']),d)
@@ -195,7 +195,7 @@ def restore(store,state,part,tmp,version=None):
         return name
     def read(doc):
         return json.loads(verified(store,doc).read_text(encoding='utf-8-sig'))
-    result=dict(row=state['row'],stamp=state['stamp'],ready=state['ready'] and not state['unfinished'])
+    result=dict(row=state['row'],stamp=state['stamp'],ready=state['ready'])
     chosen=None
     if version is not None:
         bid=project_id(version)
@@ -220,10 +220,15 @@ def restore(store,state,part,tmp,version=None):
                 if item['category']!=doc['kind']:raise ValueError('Urutan arsip sumber paket tidak cocok.')
                 result['entries'].append(dict(item,file=stage(doc),document=doc['id']))
     elif part=='surat':
-        if not state['ready']:raise ValueError('Simpan Excel dan BOQ dari RAB terbaru terlebih dahulu.')
+        if not state['row']['listed']:raise ValueError('SPK sudah tidak ada di daftar Belum DED.')
+        if state['pending']:raise ValueError('Selesaikan draf RAB terbaru terlebih dahulu.')
         active=state['active']
-        result.update(file=stage(file_of(active,'excel')),tab='RAB' if active['feature']=='rab' else active['sheet'],
-                      amount=active['amount'],number=active['number'] or (state['letter'] or {}).get('number'))
+        if active and not state['ready']:raise ValueError('Simpan Excel dan BOQ dari RAB terbaru terlebih dahulu.')
+        if active:
+            result.update(file=stage(file_of(active,'excel')),tab='RAB' if active['feature']=='rab' else active['sheet'],
+                          amount=active['amount'])
+        result.update(number=(active or {}).get('number') or (state['letter'] or {}).get('number'),
+                      unfinished=state['unfinished'])
         if state['job']:result['job']=stage(file_of(state['job'],'job'))
     elif part=='gabung':
         if not state['signed'] or not state['job']:raise ValueError('Pekerjaan, surat dan BOQ terbaru belum lengkap.')

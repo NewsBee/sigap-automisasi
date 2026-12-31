@@ -206,7 +206,7 @@ class Sessions:
                 self.sessions.pop(key,None)
                 return None
             if touch:item['last']=now
-            return dict(user=user,key=key,token=item['token'])
+            return dict(user=user,key=key,token=item['token'],workbooks=item['workbooks'])
 
     def login(self,d):
         with guard,self.engine.begin() as con:
@@ -234,7 +234,7 @@ class Sessions:
             self.setup=None
             self.failures.pop()
             key=secrets.token_hex(32)
-            self.sessions[key]=dict(token=secrets.token_hex(24),uid=uid,generation=user['generation'],start=now,last=now)
+            self.sessions[key]=dict(token=secrets.token_hex(24),uid=uid,generation=user['generation'],start=now,last=now,workbooks={})
             return key
 
     def logout(self,session):

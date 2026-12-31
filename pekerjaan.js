@@ -49,7 +49,7 @@ function filter(){
  for(const row of filtered.slice(0,limit)){
   const item=link('','/pekerjaan?project='+row.id,'work-row'),info=el('div','');
   info.append(el('small',row.cv+' · '+row.spk+' · '+date(row.tgl)),el('b',row.nama),el('span',row.lokasi));
-  const steps={arsip:'Tinjau arsip',paket:'Siapkan berkas',rab:row.pending?'Lanjutkan draf RAB':'Lengkapi RAB',surat:'Buat surat',gabung:'Gabungkan PDF',lihat:'Periksa gabungan',siap:'Siap input',selesai:'Input dicatat'};
+  const steps={arsip:'Tinjau arsip',paket:'Siapkan berkas',rab:row.pending?'Lanjutkan draf RAB':'Lengkapi RAB',surat:'Buat surat',gabung:'Gabungkan PDF',siap:'Gabungan tersedia',selesai:'Input dicatat'};
   const badge=el('span',steps[row.step],'work-badge '+(row.step==='selesai'?'ready':row.pending?'review':''));
   item.append(info,badge,el('span','›','work-arrow'));$('projectRows').append(item);
  }
@@ -65,11 +65,11 @@ function download(doc){
 }
 const label={job:'Pekerjaan.pdf',draft:'Draf RAB',manifest:'Susunan berkas',boq:'BOQ',word:'Surat Word',
  letter:'Surat PDF',merged:'Gabungan',excel:'RAB Excel',cad:'Desain asli',cadinfo:'Identitas desain'};
-function stage(title,description,status,css,actions){
+function stage(title,description,status,css,actions,container='stages'){
  const row=el('div','','work-stage'),info=el('div',''),buttons=el('div','','flex');
  info.append(el('b',title),el('small',description));
  buttons.append(...actions.filter(Boolean));
- row.append(info,el('span',status,'work-badge '+css),buttons);$('stages').append(row);
+ row.append(info,el('span',status,'work-badge '+css),buttons);$(container).append(row);
 }
 const combine=()=>run(async()=>{
  if(!confirm('Gabungkan Pekerjaan.pdf, surat dan BOQ untuk '+state.row.spk+' di '+state.row.lokasi+'?'))return;
@@ -82,48 +82,55 @@ const reuse=b=>run(async()=>{
  const result=await post('pekerjaan/ambil',{project,stamp:state.stamp,batch:b.id});
  await refresh();message(['Bagian pekerjaan tersimpan.',...(result.notice||[])].join(' '));
 });
+let validationTask;
+function checkCombined(){
+ const notice=$('pdfCheck'),stamp=state.stamp;
+ notice.hidden=true;validationTask=null;
+ if(!canWrite||!state.complete||state.recorded)return;
+ notice.hidden=false;notice.className='hint';notice.textContent='Memeriksa PDF dan nominal…';
+ validationTask=post('pekerjaan/validasi',{project,stamp});
+ validationTask.then(report=>{
+  if(state.stamp!==stamp)return;
+  const problems=[...report.errors,...report.warnings];
+  notice.className=report.errors.length?'err':problems.length?'warn':'hint';
+  notice.textContent=problems.length?problems.join(' · '):'PDF dan nominal sesuai pemeriksaan otomatis.';
+ }).catch(e=>{
+  if(state.stamp===stamp){notice.className='err';notice.textContent=e.message;validationTask=null;}
+ });
+}
 const recordInput=()=>run(async()=>{
- const recorded=!state.recorded;
- const action=recorded?'Saya sudah memeriksa di SIGAP bahwa PDF gabungan ini berhasil diinput.':'Batalkan catatan lokal untuk versi ini?';
- if(!confirm(action+'\n\n'+state.row.spk+'\n'+state.row.lokasi+'\nVersi '+batch(state.merged).date+'\n\nHanya catatan lokal yang berubah. Tidak ada pengiriman ke SIGAP.'))return;
- await post('pekerjaan/input',{project,stamp:state.stamp,batch:state.merged,recorded});
- await refresh();message(recorded?'Catatan input tersimpan untuk versi ini.':'Catatan input dibatalkan.');
-});
-async function reviewVersion(revoke=false){
- const dialog=$('approvalDialog'),body=$('approvalReport'),approve=$('approve');
- $('approvalTitle').textContent=revoke?'Batalkan persetujuan':'Pemeriksaan PDF gabungan';
- $('approvalError').textContent='';$('checked').checked=false;$('approvalReason').value='';
- $('approvalCheck').hidden=$('approvalLabel').hidden=approve.hidden=true;
- body.replaceChildren(el('p',state.row.spk+' · '+state.row.lokasi),link('Buka PDF gabungan',doc(batch(state.merged),'merged')));
+ const {stamp,merged,recorded}=state;
+ const request={project,stamp,batch:merged,recorded:!recorded};
+ if(recorded){
+  if(!confirm('Batalkan catatan lokal untuk versi ini?'))return;
+  await post('pekerjaan/input',request);
+  await refresh();message('Catatan input dibatalkan.');return;
+ }
+ const dialog=$('recordDialog'),body=$('recordReport'),save=$('recordConfirm');
+ save.hidden=true;$('recordError').textContent='';
+ body.replaceChildren(el('p',state.row.spk+' · '+state.row.lokasi),link('Buka PDF gabungan',doc(batch(merged),'merged')),el('p','Memeriksa dokumen…'));
  dialog.showModal();
  try{
-  let required=revoke;
-  if(!revoke){
-   const loading=el('p','Memeriksa dokumen…');body.append(loading);
-   const report=await post('pekerjaan/validasi',{project,stamp:state.stamp});
-   loading.remove();body.append(el('p',report.totals,'sum'));
-   body.scrollTop=0;
-   for(const [key,title,css] of [['errors','Harus diperbaiki','err'],['warnings','Perlu konfirmasi','warn'],['changes','Perubahan RAB','hint'],['checks','Pemeriksaan selesai','hint']]){
-    if(!report[key].length)continue;
-    const group=el('div','',css);group.append(el('b',title));
-    for(const t of report[key])group.append(el('p',t));
-    body.append(group);
-   }
-   if(report.errors.length)return;
-   required=!!report.warnings.length;
+  const report=await (validationTask||post('pekerjaan/validasi',{project,stamp}));
+  body.lastChild.remove();body.append(el('p',report.totals,'sum'));
+  for(const [key,title,css] of [['errors','Harus diperbaiki','err'],['warnings','Periksa sebelum mencatat','warn'],['changes','Perubahan RAB','hint']]){
+   if(!report[key].length)continue;
+   const group=el('div','',css);group.append(el('b',title));
+   for(const t of report[key])group.append(el('p',t));
+   body.append(group);
   }
-  $('approvalCheck').hidden=revoke;$('approvalLabel').hidden=approve.hidden=false;
-  $('reasonLabel').textContent=revoke?'Alasan pembatalan':required?'Alasan untuk mengonfirmasi peringatan':'Catatan (opsional)';
-  approve.textContent=revoke?'Batalkan persetujuan':'Setujui versi ini';
-  approve.onclick=async()=>{
-   approve.disabled=true;
+  if(report.errors.length)return;
+  save.hidden=false;
+  save.onclick=async()=>{
+   save.disabled=true;
    try{
-    await post('pekerjaan/setujui',{project,stamp:state.stamp,batch:state.merged,approved:!revoke,reason:$('approvalReason').value,checked:$('checked').checked});
-    dialog.close();await refresh();message(revoke?'Persetujuan dibatalkan.':'Versi ini disetujui. Belum ada pengiriman ke SIGAP.');
-   }catch(e){$('approvalError').textContent=e.message;}finally{approve.disabled=false;}
+    await post('pekerjaan/input',{...request,checked:true});
+    dialog.close();await refresh();message('Catatan input tersimpan untuk versi ini.');
+   }catch(e){if(dialog.open)$('recordError').textContent=e.message;else message(e.message);}
+   finally{save.disabled=false;}
   };
- }catch(e){$('approvalError').textContent=e.message;}
-}
+ }catch(e){body.lastChild.remove();$('recordError').textContent=e.message;}
+});
 function render(){
  const r=state.row,active=batch(state.active),job=batch(state.job),letter=batch(state.letter),merged=batch(state.merged);
  const ready=state.ready,signed=state.signed,done=state.complete;
@@ -131,12 +138,11 @@ function render(){
  const letterUrl='/?project='+project+'#excel';
  const steps={
   arsip:['Tinjau gabungan lama','Periksa isinya. Jika sesuai, pilih Ambil pekerjaan pada baris PDF gabungan.','Lihat arsip',doc(merged,'merged')],
-  paket:['Siapkan berkas lapangan','Susun desain, dokumentasi dan bon, atau gunakan PDF yang sudah jadi.',state.unfinished?'Lanjutkan berkas':'Siapkan berkas',edit+'#paket'],
-  rab:['Lengkapi rincian biaya','Simpan Excel dan BOQ untuk menggunakan RAB ini di surat penawaran.',state.edit?'Lanjutkan RAB':'Buat RAB',edit+'#rab'],
-  surat:['Siapkan surat penawaran','RAB aktif dan PDF pekerjaan akan dimuat bersama identitas SPK.','Buat surat',letterUrl],
+  paket:['Lengkapi PDF gabungan','Surat dan BOQ sudah ada. Tambahkan PDF pekerjaan jika ingin menggabungkannya.',state.unfinished?'Lanjutkan berkas':'Pilih PDF pekerjaan',state.unfinished?edit+'#paket':()=>upload(false)],
+  rab:['Siapkan RAB',state.pending?'Selesaikan draf RAB untuk memakai rincian terbaru.':'Buat RAB di sini atau langsung gunakan tab Excel dari tim.',state.edit?'Lanjutkan RAB':'Buat RAB',edit+'#rab'],
+  surat:['Buat surat penawaran',job?'RAB dan PDF pekerjaan otomatis dimuat.':'RAB otomatis dimuat. PDF pekerjaan bisa ditambahkan nanti.','Buat surat',letterUrl],
   gabung:['Gabungkan dokumen','Pekerjaan, surat dan BOQ versi terbaru tersedia.','Gabungkan PDF',combine],
-  lihat:['Periksa PDF gabungan','Periksa seluruh halaman dan nominal sebelum input ke SIGAP.','Periksa & setujui',()=>reviewVersion()],
-  siap:['Siap input SIGAP','Disetujui oleh '+merged?.reviewer+' · '+merged?.approved_at,'Buka gabungan',doc(merged,'merged')],
+  siap:['PDF gabungan tersedia','Periksa hasilnya sebelum input ke SIGAP. Setelah berhasil, catat di sini.','Buka gabungan',doc(merged,'merged')],
   selesai:['Input dicatat oleh admin','Catatan lokal untuk gabungan versi '+(merged?.date||''),'Buka gabungan',doc(merged,'merged')]
  };
  $('backList').hidden=false;$('detail').hidden=false;$('history').href='/riwayat?spk='+encodeURIComponent(r.spk);
@@ -144,6 +150,7 @@ function render(){
  document.title=r.spk+' · Pekerjaan';
  for(const [key,value] of Object.entries({companyBadge:r.cv,number:r.spk,listed:'Daftar SIGAP · '+r.status,
    jobName:r.nama,location:r.lokasi,issued:date(r.tgl),supervisor:r.pengawas||'Belum diisi',amount:active?rupiah(active.amount):'Belum tersedia'}))$(key).textContent=value;
+ $('optionalFiles').hidden=role==='designer';
  if(role==='designer'){
   $('primary').replaceChildren(link('Unggah desain',()=>upload(false,true)));
   $('nextTitle').textContent='Desain pekerjaan';$('nextNote').textContent='Unggah PDF atau gambar untuk admin. Berkas CAD disimpan terpisah.';
@@ -155,24 +162,26 @@ function render(){
   }
   return;
  }
+ checkCombined();
  const [title,note,cta,target]=steps[state.step];
  $('nextTitle').textContent=title;$('nextNote').textContent=note;
  $('primary').replaceChildren(...(canWrite?[link(cta,target,'link primary')]:[]));
+ if(canWrite&&!state.edit&&!active)$('primary').append(link('Pakai Excel tim',letterUrl));
  if(state.followup)$('nextNote').append(el('p','Versi lama sudah dicatat di SIGAP. Periksa tindak lanjut sebelum input ulang.','warn'));
- $('stages').replaceChildren();
+ $('stages').replaceChildren();$('parts').replaceChildren();
  for(const [kind,title] of Object.entries({desain:'Desain',dokumentasi:'Dokumentasi',bon:'Bon'})){
   const count=state.counts[kind],design=kind==='desain';
   const text=design?(cad?doc(cad,'cad').name:'PDF atau gambar hasil desain'):kind==='bon'?'Bukti barang dan material':'Foto, judul dan subjudul';
-  stage(title,text,count?count+' berkas':design&&cad?'CAD tersimpan':job&&!state.package?'PDF jadi':job?'Tidak disertakan':'Belum ada',
+  stage(title,text,count?count+' berkas':design&&cad?'CAD tersimpan':'Opsional',
    count||design&&cad?'ready':'',[design&&cad&&link('Unduh',doc(cad,'cad')),design&&link(cad?'Ganti CAD':'Simpan CAD',()=>upload(true)),
-    link(count?'Edit':'Tambah',edit+'&bagian='+kind+'#paket')]);
+    link(count?'Edit':'Tambah',edit+'&bagian='+kind+'#paket')],'parts');
  }
- stage('Berkas pekerjaan',state.unfinished?'Susunan terbaru belum dibuat menjadi PDF':job?'Pekerjaan.pdf':'Buat dari sumber atau gunakan PDF jadi',
-       job?'Tersedia':state.unfinished?'Draf':'Belum dibuat',job?'ready':state.unfinished?'review':'',
+ stage('Berkas pekerjaan',state.unfinished?'Susunan terbaru belum dibuat menjadi PDF':job?'Pekerjaan.pdf':'Opsional untuk surat. Diperlukan untuk PDF gabungan.',
+       job?'Tersedia':state.unfinished?'Draf':'Opsional',job?'ready':state.unfinished?'review':'',
        [job&&link('Lihat',doc(job,'job')),link(state.package?'Edit susunan':'Susun',edit+'#paket')]);
- stage('RAB',state.pending?'Selesaikan draf untuk memperbarui RAB aktif':active?'Disimpan '+date(active.date):'Mulai dari bagian A atau impor Excel',
+ stage('RAB',state.pending?'Selesaikan draf untuk memperbarui RAB aktif':active?'Disimpan '+date(active.date):'Gunakan editor untuk mengubah volume atau harga',
        state.pending?'Draf':ready?'Aktif':'Belum aktif',state.pending?'review':ready?'ready':'',
-       [doc(active,'excel')&&link('Excel',doc(active,'excel')),doc(active,'boq')&&link('BOQ',doc(active,'boq')),link(state.ready?'Revisi RAB':state.edit?'Lanjutkan':'Buat RAB',edit+'#rab')]);
+       [doc(active,'excel')&&link('Excel',doc(active,'excel')),doc(active,'boq')&&link('BOQ',doc(active,'boq')),state.edit&&link(state.ready?'Revisi RAB':'Lanjutkan',edit+'#rab'),link('Edit dari Excel',edit+'#edit')]);
  stage('Surat penawaran',letter?.number||'Nomor surat mengikuti register Google Sheets',signed?'Tersedia':letter?'Versi lama':'Belum dibuat',
        signed?'ready':letter?'review':'',[letter&&link(signed?'Lihat':'Lihat arsip',doc(letter,'letter')),
        ready&&link(signed?'Buka surat':'Buat surat',letterUrl)]);
@@ -181,12 +190,9 @@ function render(){
        done&&download(doc(merged,'merged')),
        !job&&merged&&!state.unfinished&&link('Ambil pekerjaan',()=>reuse(merged)),
        !done&&signed&&job&&link('Gabungkan',combine)]);
- stage('Persetujuan',state.approved?'Oleh '+merged.reviewer+' · '+merged.approved_at:'Periksa alamat, item, dan nominal sesuai SPK.',
-       state.approved?'Disetujui':done?'Perlu dicek':'Menunggu',state.approved?'ready':'',
-       [done&&!state.recorded&&link(state.approved?'Batalkan persetujuan':'Periksa & setujui',()=>reviewVersion(state.approved))]);
- stage('Input SIGAP',state.recorded?'Dicatat secara lokal pada '+merged.checked_at:state.approved?'Periksa di SIGAP sebelum mencatat hasilnya di sini.':'Perlu persetujuan PDF gabungan terbaru.',
-       state.recorded?'Input dicatat':state.approved?'Siap input':'Menunggu',state.recorded?'ready':'',
-       [(state.approved||state.recorded)&&link(state.recorded?'Batalkan catatan':'Catat sudah diinput',recordInput)]);
+ if(done)stage('Input SIGAP',state.recorded?'Dicatat secara lokal pada '+merged.checked_at:'Catat setelah PDF berhasil diinput ke SIGAP.',
+       state.recorded?'Input dicatat':'Belum dicatat',state.recorded?'ready':'',
+       [link(state.recorded?'Batalkan catatan':'Catat sudah diinput',recordInput)]);
  $('versions').replaceChildren();
  for(const b of state.batches){
   const box=el('details','','work-version');

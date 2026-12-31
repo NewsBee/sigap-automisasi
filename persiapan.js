@@ -16,9 +16,10 @@ async function post(path,body){
   if(!context)throw Error('Buka kembali pekerjaan dari daftar SPK.');
   body={...body,project,stamp:context.stamp};
  }
- const response=await fetch('/'+path,{method:'POST',headers:{'X-BII':token},body:body instanceof File?body:JSON.stringify(body)});
+ const response=await fetch('/'+path,{method:'POST',headers:{'X-BII':token,...ui.workbookHeaders(body,$('cv').value)},body:body instanceof File?body:JSON.stringify(body)});
  if(response.ok&&response.headers.get('Content-Type')==='application/pdf')return response.blob();
  const data=await response.json();if(!response.ok)throw Error(data.error||'Proses gagal.');
+ ui.rememberWorkbook(body,$('cv').value,data);
  if(data.needsReview)return post(path,{...body,...await ui.confirmReview(data)});
  if(save){context.stamp=data.stamp;context.ready=data.ready;}
  return data;
@@ -39,9 +40,10 @@ function touch(){dirty=true;rabSaved=null;$('rabResult').hidden=true;queueCalcul
 function touchPackage(){dirty=true;packageSaved=null;$('packageResult').hidden=true;$('packagePreview').hidden=true;updateHandoff();}
 function updateHandoff(){
  if(project){
+  const saveFirst=draft&&(dirty||!context?.ready);
   const ready=context?.ready&&!dirty;
-  $('continue').textContent=ready?'Lanjut ke surat penawaran':'Kembali ke pekerjaan';
-  $('handoffHint').textContent=dirty?'Simpan perubahan sebelum melanjutkan.':ready?'RAB aktif akan dimuat bersama PDF pekerjaan yang tersedia.':'Lihat tahap berikutnya dan versi yang sudah tersimpan di halaman pekerjaan.';
+  $('continue').textContent=saveFirst?'Simpan RAB & lanjut ke surat':ready?'Lanjut ke surat penawaran':'Kembali ke pekerjaan';
+  $('handoffHint').textContent=saveFirst?'Excel dan BOQ akan disimpan lalu dimuat bersama PDF pekerjaan yang tersedia.':dirty?'Simpan perubahan sebelum melanjutkan.':ready?'RAB aktif akan dimuat bersama PDF pekerjaan yang tersedia.':'Lihat tahap berikutnya dan versi yang sudah tersimpan di halaman pekerjaan.';
   return;
  }
  $('handoffHint').textContent=rabSaved?(packageSaved?'RAB dan Pekerjaan.pdf siap dimuat ke halaman surat.':entries.length?'RAB tersimpan. Buat ulang Pekerjaan.pdf setelah perubahan sebelum melanjutkan.':'RAB siap dimuat. PDF pekerjaan dapat ditambahkan pada halaman surat.'):'Simpan Excel & BOQ PDF setelah perubahan terakhir untuk melanjutkan ke surat.';
@@ -63,7 +65,7 @@ for(const [id,key] of [['tabRab','rab'],['tabPaket','paket'],['tabMaster','maste
   if(key!=='master')$(id).href='/persiapan?project='+encodeURIComponent(project)+'#'+key;
  }else $(id).onclick=e=>{e.preventDefault();if(!busy){tab(key);window.scrollTo(0,0);}};
 }
-$('editRab').onclick=()=>{$('editBox').hidden=!$('editBox').hidden;history.replaceState(null,'',$('editBox').hidden?'#rab':'#edit');};
+$('editRab').onclick=()=>{$('editBox').hidden=!$('editBox').hidden;if(!$('editBox').hidden&&!templateFile)reuseWorkbook();history.replaceState(null,'',$('editBox').hidden?'#rab':'#edit');};
 async function startRab(reset=false){
  const value=await post('rab/new',{});
  await useDraft(value,false,true,reset);
@@ -97,11 +99,19 @@ function filterSheets(){
  else if(visible.length===1)$('sheet').value=visible[0];
 }
 $('sheetSearch').oninput=filterSheets;
+function reuseWorkbook(){
+ const book=window.BII_CONFIG.workbooks[$('cv').value];
+ $('templateFile').value='';$('sheetSearch').value='';
+ templateFile=book?.id||'';sheets=book?.tabs||[];filterSheets();
+ $('sheet').value='';$('sheetBox').hidden=!book;
+ $('sheetSource').textContent=book?'Excel terakhir · '+book.name+' · Pilih tab atau unggah ulang jika file di laptop berubah.':'';
+}
+$('cv').addEventListener('change',reuseWorkbook);
 $('templateFile').onchange=()=>run(async()=>{
  templateFile='';sheets=[];$('sheetBox').hidden=true;filterSheets();
  const f=$('templateFile').files[0];if(!f)return;
  const ext=f.name.split('.').pop().toLowerCase();if(!['xlsx','xlsm'].includes(ext))throw Error('Pilih Excel .xlsx atau .xlsm.');
- const result=await post('upload/'+ext,f);templateFile=result.id;sheets=result.tabs;$('sheetSearch').value='';filterSheets();$('sheetBox').hidden=false;
+ const result=await post('upload/'+ext,f);templateFile=result.id;sheets=result.tabs;$('sheetSearch').value='';filterSheets();$('sheetBox').hidden=false;$('sheetSource').textContent='Excel ini dapat digunakan lagi selama sesi login.';
 });
 async function useDraft(value,restoreIdentity=false,fresh=false,reset=false){
  if(restoreIdentity&&!project&&!window.BII_CONFIG.user.cvs.includes(value.cv||'BII'))
@@ -135,7 +145,7 @@ async function useDraft(value,restoreIdentity=false,fresh=false,reset=false){
 }
 $('loadTemplate').onclick=()=>run(async()=>{
  if(!templateFile||!$('sheet').value)throw Error('Pilih Excel dan tab pekerjaan.');
- const replace=!!draft&&!pristineRab();
+ const replace=!!draft&&!pristineRab()&&(!project||dirty||!!context.draft||!!rabSaved);
  if(replace&&!confirm(project?'Ganti rincian RAB dengan tab Excel ini? Identitas SPK tetap sama.':'Ganti RAB dengan tab Excel ini dan kosongkan identitas serta lampiran lama? Simpan dulu perubahan yang masih diperlukan.'))return;
  const value=await post('rab/template',{file:templateFile,tab:$('sheet').value});
  await useDraft(value,false,false,replace);
@@ -375,9 +385,10 @@ function resultLinks(container,result){
 }
 function resultURL(result,file){return '/'+result.download_prefix+'/file/'+encodeURIComponent(result.folder)+'/'+encodeURIComponent(file);}
 $('saveDraft').onclick=()=>run(async()=>{const r=await post('rab/draft',{draft:currentDraft()});resultLinks($('rabResult'),r);dirty=entries.length>0;updateHandoff();});
-$('saveRab').onclick=()=>run(async()=>{
+async function saveCurrentRab(){
  const value=currentDraft(),result=await post('rab/save',{draft:value});rabSaved=result;rabSnapshot=JSON.stringify(value);resultLinks($('rabResult'),result);dirty=entries.length>0&&!packageSaved;updateHandoff();
-});
+}
+$('saveRab').onclick=()=>run(saveCurrentRab);
 const uploadTypes={designFiles:'desain',documentationFiles:'dokumentasi',voucherFiles:'bon'};
 for(const [id,category] of Object.entries(uploadTypes))$(id).onchange=()=>run(async()=>{
  const files=Array.from($(id).files);if(entries.length+files.length>100)throw Error('Maksimal 100 berkas dalam satu paket.');
@@ -468,12 +479,11 @@ $('savePackageDraft').onclick=()=>run(async()=>{
 $('savePackage').onclick=()=>run(async()=>{
  const value=packageData(),result=await post('paket/save',value);packageSaved=result;packageSnapshot=JSON.stringify(value);resultLinks($('packageResult'),result);
  const count=document.createElement('p');count.className='hint';count.textContent=Object.entries(result.counts).map(([k,v])=>categories[k]+': '+v+' halaman').join(' · ');$('packageResult').append(count);
- const missing=Object.keys(categories).filter(k=>!result.counts[k]);
- if(missing.length){const note=document.createElement('p');note.className='notice';note.textContent='Belum disertakan — '+missing.map(k=>categories[k]).join(', ')+'. Periksa apakah berkas ini diperlukan.';$('packageResult').append(note);}
  $('packagePreview').src=resultURL(result,'Pekerjaan.pdf');$('packagePreview').hidden=false;dirty=!!draft&&!rabSaved;updateHandoff();
 });
 $('continue').onclick=()=>run(async()=>{
  if(project){
+  if(draft&&(dirty||!context.ready))await saveCurrentRab();
   if(dirty)throw Error('Simpan perubahan terlebih dahulu.');
   location.href=context.ready?'/?project='+encodeURIComponent(project)+'#excel':projectURL;return;
  }
@@ -689,7 +699,7 @@ $('applyPoints').onclick=async()=>{
 };
 function openPanel(){
  const initial=location.hash.slice(1);
- $('editBox').hidden=initial!=='edit';
+ $('editBox').hidden=initial!=='edit';if(initial==='edit')reuseWorkbook();
  tab(['master','paket'].includes(initial)?initial:'rab');
 }
 async function openProject(){
@@ -709,7 +719,7 @@ async function openProject(){
  tab(part);
  if(part==='rab'){
   await useDraft(context.draft||await post('rab/new',{}),false,true);
-  $('editBox').hidden=initial!=='#edit';
+  $('editBox').hidden=initial!=='#edit';if(initial==='#edit')reuseWorkbook();
  }else{
   $('savePackageDraft').hidden=false;
   entries=context.entries.map(({document:doc,...item})=>({...item,url:'/dokumen/file/'+project+'/'+doc+'/'+encodeURIComponent(item.name)}));
@@ -720,9 +730,15 @@ async function openProject(){
  dirty=false;updateHandoff();
 }
 if(project){
+ $('tabSurat').onclick=e=>{
+  if((dirty||draft&&!context?.ready)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('handoff').scrollIntoView({block:'center'});$('continue').focus();}
+ };
  window.addEventListener('hashchange',()=>location.reload());
  run(openProject);
 }else{
+ $('tabSurat').onclick=e=>{
+  if(rabSaved&&!e.ctrlKey&&!e.metaKey){e.preventDefault();$('continue').click();}
+ };
  window.addEventListener('hashchange',openPanel);
  openPanel();
 }

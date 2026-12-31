@@ -63,6 +63,11 @@ const spkBii=(()=>{
     merge.href='/'+query+'#gabung';
     actions.append(rab,merge);item.append(info,actions);by('spkRows').append(item);
     if(row.internal_id){
+     rab.href='/persiapan?project='+row.internal_id+'#rab';
+     rab.textContent='RAB';
+     const letter=element('a','Buat surat','link');
+     letter.href='/?project='+row.internal_id+'#excel';
+     actions.insertBefore(letter,merge);
      const project=element('a','Buka pekerjaan','link');
      project.href='/pekerjaan?project='+row.internal_id;
      info.append(project);

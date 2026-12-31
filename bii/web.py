@@ -13,7 +13,7 @@ import webbrowser
 from contextlib import asynccontextmanager
 from html import escape
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
@@ -49,9 +49,11 @@ def validate_origin(value):
     return parsed
 
 
-def page(core, name, token, user=None, desktop=False):
+def page(core, name, token, user=None, desktop=False, workbooks=None):
     html = (core.BASE / (name+'.html')).read_text(encoding='utf-8').replace('__TOKEN__', token)
     config = dict(user=user, setup=bool(core.AUTH and core.AUTH.setup), desktop=desktop)
+    if name in ('index','persiapan'):
+        config['workbooks'] = dict(workbooks or {})
     if name == 'index':
         sync = core.sinkron
         url = f'https://docs.google.com/spreadsheets/d/{sync.BOOK}/edit#gid={sync.GID}' if sync.BOOK else '#setup'
@@ -216,7 +218,7 @@ def create_api(core, origin, *, local=False, initialize=True):
         if (name=='login' or user['role'] in ('viewer','designer') and name in ('index','persiapan')
                 or user['role']=='designer' and name in ('spk','riwayat')):
             name='dashboard'
-        return page(core,name,session['token'],user,desktop_mode)
+        return page(core,name,session['token'],user,desktop_mode,session.get('workbooks'))
 
     for route in sorted(ASSETS):
         api.add_api_route(route,asset,methods=['GET'],include_in_schema=False)
@@ -255,6 +257,10 @@ def create_api(core, origin, *, local=False, initialize=True):
                     async for block in chunks(request,150*1024**2):
                         await run_in_threadpool(f.write,block)
                 tabs = await run_in_threadpool(core.baca_excel,path) if ext in ('xlsx','xlsm') else []
+                cv = request.headers.get('x-bii-cv')
+                if tabs and cv in session['user']['cvs'] and 'workbooks' in session:
+                    filename = unquote(request.headers.get('x-bii-workbook',''))[:240]
+                    session['workbooks'][cv] = dict(id=name,tabs=tabs,name=filename or 'RAB.'+ext)
                 return dict(id=name,tabs=tabs)
             except BaseException:
                 path.unlink(missing_ok=True)

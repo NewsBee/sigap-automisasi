@@ -89,7 +89,8 @@ def archive(result,d):
                 originals.append(('excel',file,'RAB'+file.suffix))
         identity=d['draft'] if record['feature']=='rab' and d.get('draft') else d
         reason=STORE.add(record,identity,originals,result.get('register'),note=d.get('reason',''),
-                         activate=record['feature']=='rab' or d.get('mode')=='excel' and d.get('action')=='create')
+                         activate=record['feature']=='rab' or d.get('mode')=='excel' and (
+                             d.get('action')=='create' or d.get('project') and d.get('action')=='boq'))
         if reason:result.setdefault('notice',[]).append('Arsip di Perlu-Diperiksa. '+reason)
         try:STORE.report()
         except OSError:result.setdefault('notice',[]).append('Tutup Inventaris.csv untuk memperbarui laporan.')
@@ -542,11 +543,20 @@ def project_request(route,d):
             data.update(identity,mode='gabung',action='join')
             result=archive(make(data),data)
         elif route=='/make':
-            if d.get('mode')!='excel' or not state['ready'] or d.get('revision'):
+            if not row['listed'] or d.get('mode')!='excel' or state['pending'] or d.get('revision') or d.get('action') not in ('boq','create'):
                 raise ValueError('Gunakan RAB aktif dari halaman pekerjaan.')
-            if d.get('tab')!=('RAB' if state['active']['feature']=='rab' else state['active']['sheet']):
-                raise ValueError('Tab RAB berbeda dari versi aktif.')
-            for field,kind,batch in [('file','excel',state['active']),('job','job',state['job'])]:
+            sources=[]
+            if state['job']:
+                sources.append(('job','job',state['job']))
+            elif d.get('job') and source(d['job']).suffix!='.pdf':
+                raise ValueError('Pilih PDF pekerjaan yang sesuai.')
+            if state['active']:
+                if not state['ready'] or d.get('tab')!=('RAB' if state['active']['feature']=='rab' else state['active']['sheet']):
+                    raise ValueError('Tab RAB berbeda dari versi aktif.')
+                sources.append(('file','excel',state['active']))
+            elif not d.get('tab') or source(d.get('file')).suffix not in ('.xlsx','.xlsm'):
+                raise ValueError('Pilih Excel dan tab pekerjaan.')
+            for field,kind,batch in sources:
                 doc=projects.file_of(batch,kind)
                 if bool(doc)!=bool(d.get(field)) or doc and projects.digest(source(d[field]))!=doc['sha']:
                     raise ValueError('Sumber telah berubah. Buka kembali pekerjaan dan periksa berkas.')
@@ -555,7 +565,7 @@ def project_request(route,d):
         else:raise ValueError('Tindakan pekerjaan tidak dikenal.')
         try:
             current=projects.load(STORE,sid)
-            result.update(stamp=current['stamp'],ready=current['ready'] and not current['unfinished'])
+            result.update(stamp=current['stamp'],ready=current['ready'])
             if current['stamp']==state['stamp']:
                 result['ready']=False
                 result.setdefault('notice',[]).append('Hasil belum terhubung ke SPK. Periksa Riwayat berkas sebelum melanjutkan.')

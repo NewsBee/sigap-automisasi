@@ -8,7 +8,7 @@ MASUK DAN MEMANTAU PEKERJAAN
    terminal BII yang sedang berjalan. Jangan bagikan kode atau kata sandi.
 2. Di Pengguna & akses, pilih Tambah pengguna. Pilih satu peran dan CV.
    Super Admin mengatur kedua CV, akun, Master Harga dan koneksi register.
-   Admin mengimpor SPK, mengerjakan dokumen dan menyetujui sendiri sesuai CV.
+   Admin mengimpor SPK, membuat dokumen dan mencatat input sesuai CV.
    Designer mengunggah desain hanya untuk SPK yang dicentang saat penugasan.
    Viewer membaca data dan mengunduh dokumen sesuai izin CV.
 3. Di Dashboard, klik angka atau tahap untuk menyaring daftar. Cari nomor,
@@ -27,32 +27,31 @@ MELANJUTKAN PEKERJAAN PER SPK
    pilih Buka pekerjaan dari SPK Belum DED. Periksa nama CV dan nomor lengkap.
    Tombol hijau di kartu SPK mengarahkan ke langkah berikutnya. Setiap baris
    dokumen juga memiliki tindakan sendiri jika urutan kerja berbeda.
-2. Siapkan berkas dari PDF desain, foto dan bon. Untuk menyimpan file AutoCAD
-   asli, gunakan Simpan CAD. Ekspor desain ke PDF untuk dimasukkan ke cetakan.
-   Simpan draf berkas untuk melanjutkan susunan, rotasi, judul dan subjudul
-   nanti. Klik Buat Pekerjaan.pdf setelah susunan siap.
-   Jika PDF sudah dibuat tim lain, pilih Gunakan PDF pekerjaan jadi.
+2. Desain, dokumentasi, bon dan CAD bersifat opsional. Buka bagian opsional
+   untuk menyusun PDF dari sumber yang diperlukan, atau pilih Gunakan PDF
+   pekerjaan jadi. RAB dan surat dapat dibuat sebelum PDF pekerjaan tersedia.
    Jika hanya ada gabungan lama, periksa arsip lalu pilih Ambil pekerjaan.
    Aplikasi hanya mengambil halaman pekerjaan bila batas ketiga bagian dikenali.
-3. Buat RAB atau lanjutkan draf yang tersimpan. Untuk memakai Excel yang sudah
-   ada, pilih Edit RAB di editor dan tentukan tab. Identitas mengikuti SPK.
-   Simpan draf RAB untuk melanjutkan nanti. Simpan Excel & BOQ PDF untuk
-   menetapkan versi aktif. Simpan perubahan sebelum menutup halaman.
-4. Pilih Buat surat. Excel aktif dan PDF pekerjaan yang tersedia akan dimuat.
+3. Jika RAB sudah ada di Excel, pilih Pakai Excel tim untuk langsung memilih
+   tab dan membuat surat. Excel terakhir dapat dipakai lagi untuk SPK lain
+   dalam CV dan sesi login yang sama. Pilih tab yang sesuai. Unggah ulang
+   jika berkas Excel di laptop berubah. Setelah keluar, unggah lagi jika
+   diperlukan untuk SPK baru.
+   Untuk mengubah rincian, pilih Edit dari Excel. Untuk mulai dari bagian A,
+   pilih Buat RAB. Simpan RAB & lanjut ke surat membuat Excel dan BOQ aktif.
+4. Buka Surat penawaran dari pekerjaan atau cari SPK di halaman surat.
+   Sistem memuat identitas SPK, RAB aktif dan PDF pekerjaan yang tersedia.
    Isi tanggal undangan dari dokumen terkait dan cek nominal serta nomor surat.
    Jika nomor surat sudah terbit, periksa nomor lama dan pilih cetak ulang
    sesuai keperluan. Register bersama tetap di Google Sheets.
 5. Bila ketiga PDF tersedia, surat dan gabungannya bisa dibuat bersamaan.
    Jika PDF pekerjaan diganti, pilih Gabungkan PDF dan periksa hasil baru.
    Gunakan Pratinjau untuk melihat dokumen atau Unduh PDF untuk menyalinnya.
-6. Pilih Periksa & setujui. Buka PDF dan cocokkan foto, bon, judul, lokasi,
-   spesifikasi dan nilai tagihan. Teks pada gambar perlu diperiksa sendiri.
-   Jika ada peringatan, beri alasan sebelum memilih Setujui versi ini.
-   Kesalahan nominal atau lampiran yang terdeteksi harus diperbaiki dahulu.
-   Gunakan Revisi RAB untuk melihat perbedaan rincian saat menyimpan.
-   PDF pengganti harus diperiksa kembali. Persetujuan berlaku per versi.
-7. Setelah benar-benar menginput dan memeriksa hasil di SIGAP, pilih Catat
-   sudah diinput. Ini catatan manual di MySQL khusus versi PDF tersebut.
+6. Periksa peringatan, foto, bon, judul, lokasi, spesifikasi dan nilai tagihan
+   sebelum input ke SIGAP. Teks pada foto perlu diperiksa sendiri.
+7. Setelah berhasil menginput di SIGAP, pilih Catat sudah diinput dan
+   konfirmasi versi tersebut. Admin dapat mencatat langsung. Jika pemeriksaan
+   menemukan kesalahan nominal atau lampiran, perbaiki dahulu.
    Aplikasi tidak mengirim dokumen atau membaca status langsung dari SIGAP.
    Batalkan catatan hanya mengubah catatan lokal. Perbarui daftar Belum DED
    secara terpisah saat ada ekspor baru.

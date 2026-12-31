@@ -47,10 +47,15 @@
 <label class="check"><input type="checkbox" id="archiveOld">Pindahkan salinan lama dari folder PDF Gabungan ke arsip jika isinya identik. Berkas asli di riwayat tetap ada.</label>
 <div class="action-row"><button data-close>Kembali</button><button class="primary" id="confirmRevision">Simpan revisi lokal</button></div>
 </dialog>
+<section class="card" id="spkSource" hidden>
+<label>Gunakan berkas dari SPK<input id="sourceSpk" type="search" placeholder="Cari nomor SPK, lokasi atau pekerjaan…"></label>
+<small>RAB aktif dan PDF pekerjaan yang sudah tersimpan akan dimuat otomatis.</small>
+</section>
 <nav id="sourceModes" aria-label="Sumber surat" hidden>
 <button data-mode="excel">Dari RAB Excel</button><button data-mode="pdf">Dari BOQ PDF</button><button data-mode="contoh">Coba contoh</button></nav>
 <section class="card" id="sources">
 <div class="section-head"><h2 id="step">Berkas sumber</h2><div id="progress" role="status"></div></div>
+<div class="flex" id="recentExcel" hidden><button id="useRecentExcel"></button><small>Salinan sesi ini. Unggah ulang jika Excel di laptop berubah.</small></div>
 <div class="uploads" id="docUploads">
 <label id="jobLabel"><span id="jobText">Pekerjaan</span><input type="file" id="job" accept=".pdf"></label>
 <label id="letterBox"><span>Surat penawaran</span><input type="file" id="letter" accept=".pdf"></label>
@@ -148,7 +153,25 @@ const editQuery=new URLSearchParams(location.search);
 const editing=editQuery.has('edit');
 const projectId=editQuery.get('project');
 let projectSource=null;
+function showRecent(){
+ const last=window.BII_CONFIG.workbooks[cv];
+ $('recentExcel').hidden=!last||mode!=='excel'||!!files.file||!!projectSource?.file;
+ $('useRecentExcel').textContent=last?'Gunakan '+last.name:'';
+}
+function reuseExcel(){
+ const last=window.BII_CONFIG.workbooks[cv];if(!last)return;
+ reset();files.file=last.id;$('file').value='';
+ setTabs(last.tabs.map(s=>choice(s,s)));$('tabBox').hidden=false;
+ ui.files(files,mode);showRecent();
+ $('fileBox').querySelector('.file-name').textContent=last.name;
+ $('tabHint').textContent='Salinan terakhir untuk '+cv+'. Pilih tab pekerjaan. Jika Excel di laptop berubah, unggah ulang.';
+}
+$('useRecentExcel').onclick=reuseExcel;
+spkBii.bind(['sourceSpk'],()=>!projectId&&!editing&&mode==='excel',row=>{
+ if(row.internal_id)location.href='/?project='+encodeURIComponent(row.internal_id)+'#excel';
+});
 function refreshCV(){
+ showRecent();
  const info=CVS[cv];
  $('biiSpkList').hidden=mode==='contoh';
  $('biiSpkList').href='/spk?cv='+cv;$('biiSpkList').textContent='SPK Belum DED · '+cv+' ↗';
@@ -186,8 +209,9 @@ function msg(t=''){
 function lock(b){if(b)closeTabs();document.querySelectorAll('button,input,textarea,select').forEach(e=>e.disabled=b)}
 async function run(fn){lock(true);msg('Sedang memproses…');try{await fn();msg()}catch(e){msg(e.message)}finally{lock(false)}}
 async function post(path,body){
- let r=await fetch('/'+path,{method:'POST',headers:{'X-BII':token},body:body instanceof File?body:JSON.stringify(body)});
+ let r=await fetch('/'+path,{method:'POST',headers:{'X-BII':token,...ui.workbookHeaders(body,cv)},body:body instanceof File?body:JSON.stringify(body)});
  let x=await r.json();if(!r.ok)throw Error(x.error||'Periksa berkas.');
+ ui.rememberWorkbook(body,cv,x);
  if(x.needsReview)return post(path,{...body,...await ui.confirmReview(x)});
  return x;
 }
@@ -274,7 +298,7 @@ function change(m){if(m===mode)return;spkBii.close();mode=m;files={};reset();set
 document.querySelectorAll('#sourceModes button').forEach(b=>{
  b.classList.toggle('active',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m));
 });
-let g=m==='gabung';ui.mode(m);$('merge').hidden=!g;$('letterBox').hidden=!g;$('jobLabel').hidden=$('fileBox').hidden=m==='contoh';$('jobText').textContent=g?'Pekerjaan':'Pekerjaan (opsional)';
+let g=m==='gabung';ui.mode(m);showRecent();$('spkSource').hidden=!!projectId||editing||m!=='excel'||editQuery.has('persiapan');$('merge').hidden=!g;$('letterBox').hidden=!g;$('jobLabel').hidden=$('fileBox').hidden=m==='contoh';$('jobText').textContent=g?'Pekerjaan':'Pekerjaan (opsional)';
 $('biiSpkList').hidden=m==='contoh';
 $('fileText').textContent=g?'BOQ':m==='excel'?'RAB dari tim':'BOQ';
 $('file').accept=m==='excel'?'.xlsx,.xlsm':'.pdf';$('tabBox').hidden=m!=='contoh';
@@ -299,6 +323,7 @@ if(revision&&mode==='excel'){
  $('selected').hidden=false;$('selected').textContent=old.spk+' · '+old.nama;
  if(old.tab===val('tab'))data.warn.unshift('Tab sama dengan yang dipakai sebelumnya. Pastikan isinya sudah diperbaiki.');
 }
+if(projectSource)fillProject();
 if(mode==='contoh'&&val('tab')==='ok'){$('spk').value='001/SPK-UJI/XI/2026';$('tgl').value=$('undangan').value='2026-11-18';$('nomor').value='117/'+CVS[cv].prefix+'/11/2026'}
 if(mode==='contoh')data.warn.unshift('Simulasi dari gambar. Jangan masukkan contoh ke register.')
 $('warn').textContent=data.warn.join(' • ');$('warn').className=data.warn.length?'warn':'';
@@ -462,11 +487,11 @@ for(let k of ['job','letter','file'])$(k).onchange=()=>run(async()=>{
 delete files[k];$('result').hidden=true;$('check').checked=false;
 ui.files(files,mode);
 
-if(k==='file'){reset();setTabs([]);$('tabBox').hidden=true}
+if(k==='file'){reset();setTabs([]);$('tabBox').hidden=true;showRecent();$('tabHint').textContent='Cari dengan sebagian nama, lalu pilih pekerjaan dari daftar.'}
 let f=$(k).files[0];if(!f)return;
 let ext=f.name.split('.').pop().toLowerCase();
 if(!$(k).accept.split(',').includes('.'+ext))throw Error('Jenis file tidak sesuai.');
-let res=await post('upload/'+ext,f);files[k]=res.id;ui.files(files,mode);
+let res=await post('upload/'+ext,f);files[k]=res.id;ui.files(files,mode);showRecent();
 if(k==='file'&&mode==='excel'){$('tabBox').hidden=false;setTabs(res.tabs.map(s=>choice(s,s)),res.tabs.length===1?res.tabs[0]:'');if(res.tabs.length===1)await load()}
 if(k==='file'&&mode==='pdf')await load();
 refreshChoice()});
@@ -479,7 +504,7 @@ function switchMode(next){
 }
 document.querySelectorAll('#sourceModes button').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
 for(const id of ['tabGabung','tabSurat'])$(id).onclick=e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ if(projectId||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
  if(!$(id).hasAttribute('aria-current'))switchMode(id==='tabGabung'?'gabung':'excel');
  window.scrollTo(0,0);
@@ -557,7 +582,7 @@ function useMergeLocation(row){
  mergeSpk=row;
 }
 spkBii.bind(['mergeLokasi'],()=>mode==='gabung',useMergeLocation);
-spkBii.bind(['spk','nama','lokasi','spk_nama'],()=>!editing&&['excel','pdf'].includes(mode),chooseSpk,
+spkBii.bind(['spk','nama','lokasi','spk_nama'],()=>!projectId&&!editing&&['excel','pdf'].includes(mode),chooseSpk,
  ()=>[val('lokasi'),val('tab'),val('nama')].join(' '));
 $('search').oninput=$('lokasi').oninput=matches;
 function period(){let d=val('tgl');if(!d)throw Error('Isi tanggal SPK.');return d.slice(5,7)+'/'+d.slice(0,4)}
@@ -592,7 +617,13 @@ if(mode==='gabung'){
 if(mode==='excel'&&$('acceptSubtotal').checked)request.accepted_subtotals=data.subtotal_repairs;
 if(editing)Object.assign(request,{revision:revision.revision,cara:mode==='excel'&&$('syncRevision').checked?'revisi':'lokal',checked:true,archive:$('archiveOld').checked});
 let r=await post('make',request);$('result').hidden=false;
-if(projectSource)projectSource.stamp=r.stamp;
+if(projectSource){
+ projectSource.stamp=r.stamp;
+ if(r.ready){
+  $('sources').hidden=true;$('boq').hidden=true;
+  if(r.register?.nomor){$('cara').value='ulang';$('nomor').value=r.register.nomor;refreshChoice();}
+ }
+}
 $('done').textContent=r.counts.length?'PDF gabungan • '+r.counts.reduce((a,b)=>a+b)+' halaman ('+r.counts.join(' + ')+')':'Berkas tersimpan';
 $('record').hidden=!r.register;
 if(r.register){
@@ -685,32 +716,48 @@ $('confirmRevision').onclick=()=>{
  $('revisionDialog').close();
  run(()=>generate(mode==='excel'?'create':'join',true));
 };
-async function openProjectLetter(){
- $('projectBack').href=$('tabProjects').href='/pekerjaan?project='+encodeURIComponent(projectId);
- $('projectTrail').hidden=false;$('projectLabel').textContent='Memuat RAB aktif…';
- change('excel');
- $('sourceModes').hidden=$('sources').hidden=$('company').hidden=true;
- const ready=await post('pekerjaan/buka',{project:projectId,part:'surat'});
- const row=ready.row;
- cv=row.cv;refreshCV();files={file:ready.file};
- if(ready.job)files.job=ready.job;
- setTabs([choice(ready.tab,ready.tab)],ready.tab);
- await load();
- if(data.amount!==ready.amount){
-  $('workflow').hidden=true;
-  throw Error('Nominal Excel berbeda dari versi aktif. Periksa RAB dari halaman pekerjaan.');
- }
+function fillProject(){
+ const {row,number}=projectSource;
  for(const k of ['nama','lokasi','spk','tgl','spk_nama']){
   $(k).value=k==='spk_nama'?row.nama:row[k];$(k).readOnly=true;
  }
  chooseSpk(row,'handoff');
- $('projectLabel').textContent=row.cv+' · '+row.spk+' · RAB aktif'+(ready.job?' + Pekerjaan.pdf':' · Tanpa PDF pekerjaan');
- $('biiSpkList').hidden=$('pasted').closest('details').hidden=$('boq').hidden=true;
- $('locationHint').textContent='Identitas mengikuti SPK. Isi tanggal undangan dan periksa nomor surat sebelum membuat berkas.';
- if(ready.number){
-  $('cara').value='ulang';$('nomor').value=ready.number;refreshChoice();
+ $('locationHint').textContent='Identitas mengikuti SPK. Isi tanggal undangan dan periksa nominal sebelum membuat surat.';
+ if(number){$('cara').value='ulang';$('nomor').value=number;}
+}
+async function openProjectLetter(){
+ const pid=encodeURIComponent(projectId);
+ $('projectBack').href=$('tabProjects').href='/pekerjaan?project='+pid;
+ $('projectTrail').hidden=false;$('projectLabel').textContent='Memuat berkas SPK…';
+ $('projectBack').textContent='← Kembali ke pekerjaan';
+ change('excel');
+ $('sourceModes').hidden=$('sources').hidden=$('company').hidden=true;
+ $('biiSpkList').hidden=$('pasted').closest('details').hidden=true;
+ let ready;
+ try{ready=await post('pekerjaan/buka',{project:projectId,part:'surat'});}
+ catch(e){
+  $('projectLabel').textContent='Surat belum tersedia';
+  const edit=document.createElement('a');edit.href='/persiapan?project='+pid+'#rab';
+  edit.textContent='Buka RAB';$('projectTrail').append(edit);throw e;
  }
- projectSource=ready;
+ const row=ready.row;
+ projectSource=ready;cv=row.cv;refreshCV();
+ $('projectLabel').textContent=row.cv+' · '+row.spk+' · '+row.lokasi+(ready.file?' · RAB aktif':'')+
+  (ready.job?' + Pekerjaan.pdf':ready.unfinished?' · Draf berkas belum menjadi PDF':'');
+ $('jobLabel').hidden=!!ready.job;
+ $('fileBox').hidden=$('boq').hidden=!!ready.file;
+ $('step').textContent=ready.file?'Tambahkan PDF pekerjaan bila ingin langsung menggabungkan':'Pilih tab RAB dari Excel tim';
+ if(ready.job)files.job=ready.job;
+ if(ready.file){
+  files.file=ready.file;
+  setTabs([choice(ready.tab,ready.tab)],ready.tab);
+  await load();
+  if(data.amount!==ready.amount){
+   $('workflow').hidden=true;
+   throw Error('Nominal Excel berbeda dari versi aktif. Periksa RAB dari halaman pekerjaan.');
+  }
+ }else if(window.BII_CONFIG.workbooks[cv])reuseExcel();
+ $('sources').hidden=!!(ready.job&&ready.file);
 }
 if(projectId)run(openProjectLetter);
 else if(editing)run(startRevision);
@@ -723,7 +770,7 @@ if(!projectId&&!editing&&editQuery.has('persiapan'))run(async()=>{
  if(ready.token!==token)throw Error('Sesi aplikasi sudah berganti. Pilih kembali RAB.xlsx dan Pekerjaan.pdf yang telah disimpan.');
  cv=ready.cv||'BII';change('excel');refreshCV();files={file:ready.file};
  if(ready.job)files.job=ready.job;
- setTabs([choice('RAB','RAB')],'RAB');$('tabBox').hidden=false;
+ setTabs([choice('RAB','RAB')],'RAB');$('tabBox').hidden=false;showRecent();
  await load();
  $('nama').value=ready.nama;$('lokasi').value=ready.lokasi;$('spk').value=ready.spk||'';
  if(ready.spk){

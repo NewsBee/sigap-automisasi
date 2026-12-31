@@ -53,6 +53,31 @@ def exercise():
         login(True)
         call('/dashboard',{},403,**{'X-BII':'invalid'})
         call('/upload/exe',b'abc',400)
+        from UJI_PERSIAPAN import fixture
+        excel=DATA/'contoh.xlsx'
+        fixture(excel)
+        saved=json.loads(call('/upload/xlsx',excel.read_bytes(),**{'X-BII-CV':'BII','X-BII-Workbook':'Buku%20uji.xlsx'}))
+        for page in ('/','/persiapan'):
+            config=json.loads(re.search(r'window.BII_CONFIG=(.*?)</script>',call(page).decode())[1])
+            assert config['workbooks']=={'BII':dict(saved,name='Buku uji.xlsx')}
+        other_password=secrets.token_hex(20)
+        call('/akun/simpan',dict(username='adminlain',name='Admin kedua',password=other_password,
+                                 role='admin',cvs=['BII'],enabled=True))
+        primary,primary_token=client,token
+        client=build_opener(ProxyHandler({}),HTTPCookieProcessor(CookieJar()))
+        token=re.search(r"BII_TOKEN='([0-9a-f]+)'",call('/login').decode())[1]
+        call('/login',dict(username='adminlain',password=other_password))
+        assert b'Buku uji.xlsx' not in call('/persiapan')
+        client,token=primary,primary_token
+        sid=json.loads(call('/dashboard',{}))['rows'][0]['id']
+        start=json.loads(call('/pekerjaan/buka',dict(project=sid,part='surat')))
+        assert not start.get('file') and not start.get('job')
+        rab=dict(project=sid,stamp=start['stamp'],mode='excel',action='boq',cv='BII',file=saved['id'],tab=saved['tabs'][0])
+        rab['amount']=json.loads(call('/read',rab))['amount']
+        result=json.loads(call('/make',rab))
+        if result.get('needsReview'):
+            result=json.loads(call('/make',dict(rab,confirmation=result['signature'],reason='Simulasi RAB lama')))
+        assert result['ready'],result
         uploaded=json.loads(call('/upload/pdf',b'%PDF-test'))['id']
         stale=app.TMP/secrets.token_hex(24)
         stale.mkdir()
@@ -71,6 +96,9 @@ def exercise():
         call(link,status=401)
     with running(app,initialize=True) as url:
         login(False)
+        assert b'Buku uji.xlsx' not in call('/persiapan')
+        restored=json.loads(call('/pekerjaan/buka',dict(project=sid,part='surat')))
+        assert restored['file'] and restored['amount']==rab['amount'] and restored['tab']==rab['tab']
         assert call(link)==sample.read_bytes()
         try:backup(app.DB,app.STORAGE,DATA/'bad',dump=BytesIO(b'-- terpotong'))
         except ValueError:pass

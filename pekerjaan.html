@@ -16,7 +16,7 @@
  <select id="stateFilter" aria-label="Status">
  <option value="">Semua tahap</option><option value="started">Ada berkas</option>
  <option value="arsip">Tinjau arsip</option><option value="paket">Siapkan berkas</option><option value="rab">Lengkapi RAB</option>
- <option value="surat">Buat surat</option><option value="gabung">Gabungkan PDF</option><option value="lihat">Periksa gabungan</option><option value="siap">Siap input</option>
+ <option value="surat">Buat surat</option><option value="gabung">Gabungkan PDF</option><option value="siap">Gabungan tersedia</option>
  <option value="selesai">Input dicatat</option></select>
  </div>
  <div class="section-head"><small id="total"></small><a href="/spk">Perbarui daftar SPK</a></div>
@@ -32,17 +32,18 @@
 </section>
 <section class="card"><div class="section-head"><h2>Dokumen pekerjaan</h2><button id="readyJob">Gunakan PDF pekerjaan jadi</button></div>
  <div id="stages"></div>
+ <div id="pdfCheck" role="status" hidden></div>
+ <details id="optionalFiles"><summary>Desain, dokumentasi dan bon · Opsional</summary><div id="parts"></div></details>
 </section>
 <section class="card"><div class="section-head"><h2>Riwayat versi</h2><a id="history">Buka riwayat berkas</a></div>
  <div id="versions"></div>
 </section>
 </div>
-<dialog id="approvalDialog"><div class="dialog-title"><h2 id="approvalTitle">Periksa gabungan</h2><button data-close>Tutup</button></div>
-<div id="approvalReport"></div>
-<label id="approvalCheck"><input type="checkbox" id="checked">Saya sudah memeriksa PDF, SPK dan nominal versi ini.</label>
-<label id="approvalLabel"><span id="reasonLabel"></span><textarea id="approvalReason" maxlength="1000" rows="3"></textarea></label>
-<p class="err" id="approvalError" role="alert"></p>
-<div class="action-row"><button data-close>Kembali</button><button class="primary" id="approve">Setujui versi ini</button></div>
+<dialog id="recordDialog"><div class="dialog-title"><h2>Catat input SIGAP</h2><button data-close>Tutup</button></div>
+<div id="recordReport"></div>
+<p class="hint">Lanjutkan jika PDF versi ini sudah berhasil diinput di SIGAP. Tombol ini hanya menyimpan catatan di aplikasi.</p>
+<p class="err" id="recordError" role="alert"></p>
+<div class="action-row"><button data-close>Kembali</button><button class="primary" id="recordConfirm" hidden>Ya, sudah diinput</button></div>
 </dialog>
 <dialog id="uploadDialog"><div class="dialog-title"><h2 id="uploadTitle"></h2><button data-close class="icon-button" aria-label="Tutup"><i data-icon="close"></i></button></div>
 <p class="hint" id="uploadInfo"></p><label>Pilih berkas<input type="file" id="upload"></label>

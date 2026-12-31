@@ -1,11 +1,11 @@
 'use strict';
 ui.mode('dashboard');
 const $=id=>document.getElementById(id),user=window.BII_CONFIG.user;
-const labels={arsip:'Tinjau arsip',paket:'Siapkan berkas',rab:'Lengkapi RAB',surat:'Buat surat',gabung:'Gabungkan PDF',lihat:'Periksa & setujui',siap:'Siap input',selesai:'Input dicatat'};
-const filters={all:'SPK Belum DED',work:'Dalam proses',lihat:'Perlu persetujuan',siap:'Siap input',selesai:'Input dicatat',follow:'Perlu tindak lanjut',issues:'Berkas perlu diperiksa',...labels};
+const labels={arsip:'Tinjau arsip',paket:'Siapkan berkas',rab:'Lengkapi RAB',surat:'Buat surat',gabung:'Gabungkan PDF',siap:'Gabungan tersedia',selesai:'Input dicatat'};
+const filters={all:'SPK Belum DED',work:'Dalam proses',selesai:'Input dicatat',follow:'Perlu tindak lanjut',issues:'Berkas perlu diperiksa',...labels};
 let data,rows=[],issues=[],filter='all',limit=10;
 function el(k,text,css=''){const e=document.createElement(k);e.textContent=text;e.className=css;return e;}
-function matches(r,k){return k==='all'||(k==='work'?!['siap','lihat','selesai'].includes(r.step):k==='follow'?r.followup:r.step===k);}
+function matches(r,k){return k==='all'||(k==='work'?!['siap','selesai'].includes(r.step):k==='follow'?r.followup:r.step===k);}
 function select(key){
  filter=key;limit=10;$('query').value='';render();$('listCard').scrollIntoView({block:'start',behavior:'smooth'});
 }
@@ -16,7 +16,7 @@ function metric(k,n,css){
 function render(){
  const cv=$('dashboardCV').value;
  rows=data.rows.filter(r=>!cv||r.cv===cv);issues=data.issues.filter(r=>!cv||r.cv===cv);
- $('metrics').replaceChildren(...['all','work','lihat','siap','selesai'].map(k=>metric(k,rows.filter(r=>matches(r,k)).length,'dash-stat metric-'+k)));
+ $('metrics').replaceChildren(...['all','work','surat','siap','selesai'].map(k=>metric(k,rows.filter(r=>matches(r,k)).length,'dash-stat metric-'+k)));
  $('breakdown').replaceChildren();
  for(const [key,title] of Object.entries(labels)){
   const n=rows.filter(r=>r.step===key).length;
@@ -46,7 +46,7 @@ function showRows(){
   const a=el('a','','dash-item');a.href=review?'/riwayat?batch='+r.batch:'/pekerjaan?project='+r.id;
   const info=el('div','');info.append(el('small',[r.cv,r.spk].filter(Boolean).join(' · ')),el('b',r.nama||r.location||'Periksa identitas dokumen'),el('small',r.reason||r.lokasi));
   a.append(info);
-  if(!review)a.append(el('span',labels[r.step],'work-badge '+(r.step==='selesai'||r.step==='siap'?'ready':r.step==='lihat'?'review':'')));
+  if(!review)a.append(el('span',labels[r.step],'work-badge '+(r.step==='selesai'||r.step==='siap'?'ready':r.step==='surat'?'review':'')));
   $('results').append(a);
  }
  if(!result.length)$('results').append(el('p','Tidak ada data untuk pilihan ini.','hint'));

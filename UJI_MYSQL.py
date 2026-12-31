@@ -160,7 +160,7 @@ def test_project_flow(engine,identity,entries):
     def open_part(part,**kwargs):
         return request('/pekerjaan/buka',dict(project=sid,part=part,**kwargs))
     initial=details()
-    assert initial['step']=='lihat' and not initial['recorded']
+    assert initial['step']=='siap' and not initial['recorded']
     first=initial['merged']
     key=app.AUTH.login(dict(setup=app.AUTH.setup,username='uji.super',name='Uji',password=secrets.token_urlsafe(20)))
     app.access.current.set(app.AUTH.resolve(app.AUTH.cookie+'='+key)['user'])
@@ -189,7 +189,14 @@ def test_project_flow(engine,identity,entries):
     assert len(app.PdfReader(app.source(job)).pages)==3
     submit('/pekerjaan/gabung')
     assert not details()['approved'] and details()['followup']
-    assert details()['step']=='lihat' and details()['merged']!=first
+    assert details()['step']=='siap' and details()['merged']!=first
+    latest=details()['merged']
+    rejected(lambda:submit('/pekerjaan/input',recorded=True,batch=latest))
+    with patch.object(app.validation,'review',return_value={'errors':['Nominal berbeda']}):
+        rejected(lambda:submit('/pekerjaan/input',recorded=True,batch=latest,checked=True))
+    submit('/pekerjaan/input',recorded=True,batch=latest,checked=True)
+    assert details()['recorded'] and not details()['approved']
+    submit('/pekerjaan/input',recorded=False,batch=latest)
     rejected(lambda:submit('/pekerjaan/input',recorded=True,batch=first))
     rejected(lambda:submit('/pekerjaan/gabung'))
     submit('/paket/draft',entries=restored)
